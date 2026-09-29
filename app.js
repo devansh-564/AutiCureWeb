@@ -147,9 +147,10 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
 
           <!-- Bottom Actions -->
-          <div style="display: flex; gap: 8px;">
-            <button class="view-logs-btn" style="flex: 1; text-align: center; font-size: 0.75rem; padding: 8px 12px;" onclick="alert('Direct message sent to Dr. Priya Mehta regarding Liam R.')">💬 Contact Dr. Priya Mehta</button>
-            <button class="download-card-report-btn" style="flex: 1; text-align: center; font-size: 0.75rem; padding: 8px 12px;" onclick="triggerPdfReportDownload('DEMO-A')">📄 Download PDF Report</button>
+          <div style="display: flex; gap: 6px;">
+            <button class="view-logs-btn" style="flex: 1; text-align: center; font-size: 0.72rem; padding: 7px 6px;" onclick="alert('Direct message sent to Dr. Priya Mehta regarding Liam R.')">💬 Contact Dr. Priya Mehta</button>
+            <button class="download-card-report-btn" style="flex: 1; text-align: center; font-size: 0.72rem; padding: 7px 6px;" onclick="triggerPdfReportDownload('DEMO-A')">📄 Download PDF Report</button>
+            <button class="ai-launcher-btn parent" style="flex: 1; text-align: center; font-size: 0.72rem; padding: 7px 6px; justify-content: center;" onclick="window.openAiAssistant('parent', 'DEMO-A')">✨ AI Care Copilot</button>
           </div>
         </div>
       </div>
@@ -170,6 +171,19 @@ document.addEventListener('DOMContentLoaded', () => {
           else if (item.status === 'upcoming') item.status = 'active';
           else item.status = 'completed';
           renderParentDashboard();
+
+          // Non-blocking unified event logging pipeline sync
+          fetch('/api/events/ingest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              childId: 'DEMO-A',
+              role: 'parent',
+              eventType: 'routine_status_update',
+              content: `Home routine "${item.title}" marked as ${item.status}.`,
+              source: 'Parent App Routine Checklist'
+            })
+          }).catch(() => {/* Silent catch in case backend is offline */});
         }
       });
     });
@@ -195,6 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
           </div>
           <div class="header-right">
+            <button class="ai-launcher-btn therapist" style="padding: 4px 10px; font-size: 0.74rem;" onclick="window.openAiAssistant('therapist', (typeof therapistInsightChild !== 'undefined' ? therapistInsightChild : 'DEMO-A'))">🩺 AI Co-Pilot</button>
             <span class="status-pill live">• Live</span>
             <button class="export-btn" id="tpExportCsv">Export CSV</button>
           </div>
@@ -438,6 +453,15 @@ document.addEventListener('DOMContentLoaded', () => {
             ${CHILDREN.map(c => `
               <button class="child-pill-btn ${c.id === therapistInsightChild ? 'active' : ''}" data-t-insight-child="${c.id}">${c.firstName}</button>
             `).join('')}
+          </div>
+
+          <!-- Additive Hindsight Cross-Portal AI Co-Pilot Banner -->
+          <div style="background: #f0fff4; border: 1.5px solid #c6f6d5; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <span style="color: #276749; font-weight: 700; font-size: 0.8rem;">🧠 Hindsight Cross-Portal Memory Layer</span>
+              <div style="color: #4a5568; font-size: 0.72rem; margin-top: 2px;">Child-scoped recall: Home routines, caregiver logs & classroom notes synced.</div>
+            </div>
+            <button class="ai-launcher-btn therapist" style="padding: 5px 12px; font-size: 0.74rem;" onclick="window.openAiAssistant('therapist', '${selectedChild.id}')">Brief Me for ${selectedChild.firstName} &rarr;</button>
           </div>
 
           <div class="ai-insights-list">
@@ -764,6 +788,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
           </div>
           <div class="header-right">
+            <button class="ai-launcher-btn school" style="padding: 4px 10px; font-size: 0.74rem;" onclick="window.openAiAssistant('school', '${schoolChild}')">🎒 AI Assistant</button>
             <span class="badge-pill">👥 6 students</span>
             <span class="status-pill synced">• Synced</span>
           </div>
@@ -792,7 +817,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <div>
               <strong style="color: #1a1d2e;">${child.name}</strong> <span style="color: #6f7488;">(${child.diagnosis}, Age ${child.age})</span>
             </div>
-            <span class="resp-badge ${child.status === 'Strong' ? 'fast' : (child.status === 'Developing' ? 'great' : 'avg')}" style="font-size: 0.68rem;">${child.status}</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="resp-badge ${child.status === 'Strong' ? 'fast' : (child.status === 'Developing' ? 'great' : 'avg')}" style="font-size: 0.68rem;">${child.status}</span>
+              <button class="ai-launcher-btn school" style="padding: 2px 8px; font-size: 0.68rem;" onclick="window.openAiAssistant('school', '${schoolChild}')">✨ Inclusion Assistant</button>
+            </div>
           </div>
 
           ${schoolTab === 'insights' ? `
@@ -961,6 +989,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
           </div>
           <div class="header-right">
+            <button class="ai-launcher-btn caregiver" style="padding: 4px 10px; font-size: 0.74rem;" onclick="window.openAiAssistant('caregiver', '${caregiverChild}')">🤝 AI Assistant</button>
             <span class="badge-pill verified">🛡 Verified</span>
             <span class="status-pill online-coral">• 24 online</span>
           </div>
@@ -1099,6 +1128,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 `).join('')}
               </div>
             </div>
+
+            <!-- Care Support / AI Assistant Sub-Card -->
+            <div class="sub-card" style="border: 1.5px dashed #f9dfe0; background: #fffbfb; padding: 12px 14px;">
+              <div class="sub-card-header" style="color: #d9707a; font-size: 0.68rem;">CARE SUPPORT / AI ASSISTANT</div>
+              <div style="font-size: 0.76rem; color: #5a607f; margin: 2px 0 6px 0;">Personalized routine & de-escalation guidance powered by ${selectedChild.firstName}'s Hindsight memory.</div>
+              <button class="view-logs-btn" style="background: #d9707a; color: #fff; width: 100%; text-align: center; font-size: 0.75rem; padding: 6px 10px;" onclick="window.openAiAssistant('caregiver', '${caregiverChild}')">Open Caregiver Strategy Assistant &rarr;</button>
+            </div>
           `}
         </div>
       </div>
@@ -1133,6 +1169,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (task) {
           task.completed = !task.completed;
           renderCaregiverDashboard();
+
+          // Non-blocking unified event logging pipeline sync
+          fetch('/api/events/ingest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              childId: caregiverChild,
+              role: 'caregiver',
+              eventType: 'caregiver_routine_task',
+              content: `Caregiver completed task "${task.text}" for ${getChild(caregiverChild).name}: ${task.completed ? 'Completed' : 'Pending'}.`,
+              source: 'Caregiver Routine Tracker (Rekha)'
+            })
+          }).catch(() => {/* Silent catch in case backend is offline */});
         }
       });
     });

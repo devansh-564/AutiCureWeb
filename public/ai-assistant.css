@@ -1,0 +1,436 @@
+/* =====================================================
+   AutiCure - Role-Specific AI Assistant Visual Architecture
+   Inherits existing design tokens, typography, and card styles
+   ===================================================== */
+
+/* Floating Drawer / Modal Overlay */
+.ai-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 29, 46, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.ai-modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ai-modal-container {
+  background: #ffffff;
+  width: 90%;
+  max-width: 580px;
+  max-height: 85vh;
+  border-radius: 32px;
+  box-shadow: 0 24px 60px -15px rgba(40, 35, 80, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1.5px solid #edf0f7;
+  transform: translateY(20px) scale(0.98);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ai-modal-overlay.active .ai-modal-container {
+  transform: translateY(0) scale(1);
+}
+
+/* Modal Header */
+.ai-modal-header {
+  padding: 18px 24px;
+  border-bottom: 1.5px solid #edf0f7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fafbfc;
+}
+
+.ai-header-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-role-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.ai-role-icon.parent { background: #ece8fb; color: #7c6be0; }
+.ai-role-icon.therapist { background: #e3f1e7; color: #4e9f6e; }
+.ai-role-icon.school { background: #deeef9; color: #4a8fc7; }
+.ai-role-icon.caregiver { background: #f9dfe0; color: #d9707a; }
+
+.ai-header-titles h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1a1d2e;
+}
+
+.ai-header-titles .ai-header-sub {
+  font-size: 0.78rem;
+  color: #6f7488;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  color: #8F94A6;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  line-height: 1;
+  transition: background 0.2s, color 0.2s;
+}
+
+.ai-close-btn:hover {
+  background: #f1f5f9;
+  color: #1a1d2e;
+}
+
+/* Modal Scrollable Body */
+.ai-modal-body {
+  padding: 18px 24px;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Transparency Section: Relevant Memory */
+.ai-memory-section {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-memory-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ai-memory-bank-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: #ffffff;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  color: #64748b;
+}
+
+.ai-memory-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-memory-chip {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #7c6be0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  color: #334155;
+  line-height: 1.35;
+}
+
+.ai-memory-empty {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+/* Conversation Thread */
+.ai-conversation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 85%;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+
+.ai-msg.user {
+  align-self: flex-end;
+  background: #1a1d2e;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.ai-msg.assistant {
+  align-self: flex-start;
+  background: #f1f5f9;
+  color: #1a1d2e;
+  border-bottom-left-radius: 4px;
+  border: 1px solid #e2e8f0;
+}
+
+.ai-msg-watermark {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #c53030;
+  background: #fff5f5;
+  border: 1px solid #feb2b2;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+
+/* Quick Tools / Feature Actions */
+.ai-quick-tools {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-tool-header {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ai-tool-row {
+  display: flex;
+  gap: 8px;
+}
+
+.ai-tool-input {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  font-size: 0.8rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.ai-tool-input:focus {
+  border-color: #7c6be0;
+}
+
+.ai-tool-btn {
+  background: #7c6be0;
+  color: #ffffff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.ai-tool-btn:hover {
+  opacity: 0.9;
+}
+
+/* Modal Footer / Chat Input */
+.ai-modal-footer {
+  padding: 14px 20px;
+  border-top: 1.5px solid #edf0f7;
+  background: #ffffff;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ai-chat-input {
+  flex: 1;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.ai-chat-input:focus {
+  border-color: #1a1d2e;
+}
+
+.ai-send-btn {
+  background: #1a1d2e;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.ai-send-btn:hover {
+  background: #7c6be0;
+}
+
+/* Additive Launcher Buttons inside Existing Dashboards */
+.ai-launcher-btn {
+  background: #ffffff;
+  color: #7c6be0;
+  border: 1.5px solid #7c6be0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.ai-launcher-btn:hover {
+  background: #7c6be0;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(124, 107, 224, 0.2);
+}
+
+.ai-launcher-btn.therapist {
+  color: #4e9f6e;
+  border-color: #4e9f6e;
+}
+.ai-launcher-btn.therapist:hover {
+  background: #4e9f6e;
+  color: #ffffff;
+}
+
+.ai-launcher-btn.caregiver {
+  color: #d9707a;
+  border-color: #d9707a;
+}
+.ai-launcher-btn.caregiver:hover {
+  background: #d9707a;
+  color: #ffffff;
+}
+
+.ai-launcher-btn.school {
+  color: #4a8fc7;
+  border-color: #4a8fc7;
+}
+.ai-launcher-btn.school:hover {
+  background: #4a8fc7;
+  color: #ffffff;
+}
+
+/* Floating Hackathon Demo Trigger Pill */
+.ai-demo-float-pill {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #1a1d2e;
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(26, 29, 46, 0.25);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.ai-demo-float-pill:hover {
+  background: #7c6be0;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 35px rgba(124, 107, 224, 0.35);
+}
+
+.ai-demo-step-card {
+  background: #ffffff;
+  border: 1.5px solid #edf0f7;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+}
+
+.ai-demo-step-card.active {
+  border-color: #7c6be0;
+  background: #faf8ff;
+}
+
+.ai-demo-step-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  color: #1a1d2e;
+}
+
+.ai-demo-step-btn {
+  background: #7c6be0;
+  color: #ffffff;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ai-demo-log-box {
+  background: #1a1d2e;
+  color: #a7f3d0;
+  font-family: monospace;
+  font-size: 0.72rem;
+  padding: 8px 12px;
+  border-radius: 8px;
+  max-height: 120px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
