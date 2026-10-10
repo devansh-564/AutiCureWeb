@@ -17,6 +17,12 @@ const ROLE_DISPLAY_NAMES = {
   school: 'Special Educator (Ms. Ananya Sen)'
 };
 
+const ASSESSMENT_ROLE_DISPLAY_NAMES = {
+  special_education: 'Special Education Specialist',
+  physiotherapist: 'Physiotherapist',
+  speech_language: 'Speech and Language Therapist'
+};
+
 class PermissionLayer {
   /**
    * Validates whether the role has permission to access the specified child.
@@ -25,7 +31,7 @@ class PermissionLayer {
     if (!role || !ROLE_CHILD_AUTHORIZATION[role]) {
       return {
         authorized: false,
-        error: `Invalid or unrecognized stakeholder role: '${role}'. Allowed roles: parent, caregiver, therapist, school.`
+        error: `Invalid or unrecognized stakeholder role: '${role}'.`
       };
     }
 
@@ -46,6 +52,32 @@ class PermissionLayer {
   }
 
   /**
+   * Validates demo-caseload access for specialist assessment workflows.
+   */
+  validateAssessmentAccess(role, childId) {
+    if (!ASSESSMENT_ROLE_DISPLAY_NAMES[role]) {
+      return {
+        authorized: false,
+        error: `Invalid or unrecognized assessment role: '${role}'.`
+      };
+    }
+
+    if (!ROLE_CHILD_AUTHORIZATION.therapist.includes(childId)) {
+      return {
+        authorized: false,
+        error: `Permission Denied: Assessment role '${role}' is not authorized for child '${childId}'.`
+      };
+    }
+
+    return {
+      authorized: true,
+      role,
+      childId,
+      roleName: ASSESSMENT_ROLE_DISPLAY_NAMES[role]
+    };
+  }
+
+  /**
    * Filters memories returned by Hindsight recall based on the caller's role and memory access scope.
    */
   filterMemoriesForRole(memories, role) {
@@ -53,7 +85,14 @@ class PermissionLayer {
 
     return memories.filter(mem => {
       // If memory has explicit accessScope in metadata
-      const scope = mem.metadata?.accessScope || mem.accessScope;
+      let scope = mem.metadata?.accessScope || mem.accessScope;
+      if (typeof scope === 'string') {
+        try {
+          scope = JSON.parse(scope);
+        } catch (_) {
+          scope = scope.split(',').map(s => s.trim().replace(/^["']|["']$/g, ''));
+        }
+      }
       if (Array.isArray(scope)) {
         return scope.includes(role);
       }

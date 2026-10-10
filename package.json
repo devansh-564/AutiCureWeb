@@ -4,14 +4,16 @@
   "description": "AutiCure - Connected Care Ecosystem for Autism Telehealth with Hindsight Cross-Portal AI System",
   "main": "server.js",
   "type": "commonjs",
-"scripts": {
-  "start": "node server.js",
-  "seed:demo": "node scripts/seed-demo-memories.js"
-},
+  "scripts": {
+    "start": "node server.js",
+    "seed:demo": "node scripts/seed-demo-memories.js",
+    "test": "node scripts/test-e2e-markdown-memory.js"
+  },
   "dependencies": {
     "@vectorize-io/hindsight-client": "^0.10.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "marked": "^18.1.0"
   }
 }

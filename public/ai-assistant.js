@@ -141,7 +141,7 @@
             ${conversationHistory[convKey].map(msg => `
               <div class="ai-msg ${msg.sender}">
                 ${msg.watermark ? `<span class="ai-msg-watermark">${msg.watermark}</span>` : ''}
-                <div>${escapeHtml(msg.text).replace(/\\n/g, '<br/>')}</div>
+                <div class="ai-msg-content">${msg.sender === 'assistant' ? renderMarkdown(msg.text) : escapeHtml(msg.text).replace(/\\n/g, '<br/>')}</div>
               </div>
             `).join('')}
           </div>
@@ -502,7 +502,8 @@
         msgDiv.appendChild(wmSpan);
       }
       const txtDiv = document.createElement('div');
-      txtDiv.innerHTML = escapeHtml(text).replace(/\\n/g, '<br/>');
+      txtDiv.className = 'ai-msg-content';
+      txtDiv.innerHTML = sender === 'assistant' ? renderMarkdown(text) : escapeHtml(text).replace(/\n/g, '<br/>');
       msgDiv.appendChild(txtDiv);
       list.appendChild(msgDiv);
 
@@ -581,6 +582,110 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#039;');
+  }
+
+  /**
+   * Safe HTML sanitizer preventing XSS
+   */
+  function sanitizeHtml(html) {
+    if (!html) return '';
+    let clean = String(html);
+    clean = clean.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+    clean = clean.replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '');
+    clean = clean.replace(/<object\b[^<]*(?:(?!<\/object>)<[^<]*)*<\/object>/gi, '');
+    clean = clean.replace(/<embed\b[^<]*(?:(?!<\/embed>)<[^<]*)*<\/embed>/gi, '');
+    clean = clean.replace(/\s+on[a-z]+\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, '');
+    clean = clean.replace(/href\s*=\s*(?:'javascript:[^']*'|"javascript:[^"]*"|javascript:[^\s>]+)/gi, 'href="#"');
+    return clean;
+  }
+
+  /**
+   * Built-in fallback Markdown parser supporting headings, bold, lists, tables, quotes, code
+   */
+  function fallbackParseMarkdown(md) {
+    if (!md) return '';
+    let str = escapeHtml(md);
+
+    // Fenced code blocks
+    str = str.replace(/```([a-z0-9_-]*)\n([\s\S]*?)```/gi, (match, lang, code) => {
+      return `<pre class="ai-code-block"><code>${code.trim()}</code></pre>`;
+    });
+
+    // Inline code
+    str = str.replace(/`([^`]+)`/g, '<code class="ai-inline-code">$1</code>');
+
+    // Tables
+    str = str.replace(/((?:\|[^\n]+\|\r?\n)(?:\|[\s:?-]+\|\r?\n)(?:\|[^\n]+\|\r?\n?)+)/g, (tableMatch) => {
+      const rows = tableMatch.trim().split(/\r?\n/);
+      if (rows.length < 2) return tableMatch;
+      const headerCells = rows[0].split('|').slice(1, -1).map(c => '<th>' + c.trim() + '</th>').join('');
+      const bodyRows = rows.slice(2).map(r => {
+        const cells = r.split('|').slice(1, -1).map(c => '<td>' + c.trim() + '</td>').join('');
+        return '<tr>' + cells + '</tr>';
+      }).join('');
+      return '<div class="ai-table-wrap"><table class="ai-markdown-table"><thead><tr>' + headerCells + '</tr></thead><tbody>' + bodyRows + '</tbody></table></div>';
+    });
+
+    // Headings
+    str = str.replace(/^#### (.*?)$/gm, '<h4 class="ai-md-h4">$1</h4>');
+    str = str.replace(/^### (.*?)$/gm, '<h3 class="ai-md-h3">$1</h3>');
+    str = str.replace(/^## (.*?)$/gm, '<h2 class="ai-md-h2">$1</h2>');
+    str = str.replace(/^# (.*?)$/gm, '<h2 class="ai-md-h1">$1</h2>');
+
+    // Blockquotes
+    str = str.replace(/^> (.*?)$/gm, '<blockquote class="ai-md-quote">$1</blockquote>');
+
+    // Bold & Italic
+    str = str.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    str = str.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+    str = str.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    str = str.replace(/_([^_]+)_/g, '<em>$1</em>');
+
+    // Unordered lists
+    str = str.replace(/((?:^[ \t]*[-*] .*$\r?\n?)+)/gm, (listMatch) => {
+      const items = listMatch.trim().split(/\r?\n/).map(line => {
+        return '<li>' + line.replace(/^[ \t]*[-*] /, '').trim() + '</li>';
+      }).join('');
+      return '<ul class="ai-md-ul">' + items + '</ul>';
+    });
+
+    // Ordered lists
+    str = str.replace(/((?:^[ \t]*\d+\. .*$\r?\n?)+)/gm, (listMatch) => {
+      const items = listMatch.trim().split(/\r?\n/).map(line => {
+        return '<li>' + line.replace(/^[ \t]*\d+\. /, '').trim() + '</li>';
+      }).join('');
+      return '<ol class="ai-md-ol">' + items + '</ol>';
+    });
+
+    // Safe links [text](url)
+    str = str.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="ai-md-link">$1</a>');
+
+    // Paragraphs
+    const blocks = str.split(/\n\s*\n/);
+    return blocks.map(b => {
+      b = b.trim();
+      if (!b) return '';
+      if (/^<(h[1-4]|ul|ol|table|div|blockquote|pre)/i.test(b)) {
+        return b;
+      }
+      return '<p class="ai-md-p">' + b.replace(/\n/g, '<br/>') + '</p>';
+    }).filter(Boolean).join('\n');
+  }
+
+  /**
+   * Main Markdown Renderer
+   */
+  function renderMarkdown(text) {
+    if (!text) return '';
+    if (window.marked && typeof window.marked.parse === 'function') {
+      try {
+        const raw = window.marked.parse(text, { breaks: true, gfm: true });
+        return sanitizeHtml(raw);
+      } catch (err) {
+        console.warn('[Marked Parse Error]:', err.message);
+      }
+    }
+    return fallbackParseMarkdown(text);
   }
 
   // Hook to get current child from app.js state

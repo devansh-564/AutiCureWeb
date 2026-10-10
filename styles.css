@@ -2418,7 +2418,7 @@
   .join-form { display: flex; flex-direction: column; gap: 16px; }
   .form-group { display: flex; flex-direction: column; gap: 6px; }
   .form-group label { font-size: 0.82rem; font-weight: 700; color: #1a1d2e; }
-  .form-group input, .form-group select, .form-group textarea {
+  .form-group input:not([type="checkbox"]), .form-group select, .form-group textarea {
     padding: 10px 14px;
     border-radius: 12px;
     border: 1.5px solid #edf0f7;
@@ -2427,7 +2427,7 @@
     outline: none;
   }
   
-  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  .form-group input:not([type="checkbox"]):focus, .form-group select:focus, .form-group textarea:focus {
     border-color: #7c6be0;
   }
   
@@ -2453,6 +2453,705 @@
   }
   
   .join-submit-btn:hover { background: #6855d0; }
+
+  .demo-test-button {
+    position: fixed;
+    left: 24px;
+    bottom: 24px;
+    z-index: 9990;
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    background: #1a1d2e;
+    box-shadow: 0 10px 30px rgba(26, 29, 46, 0.25);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .demo-test-button:hover {
+    transform: translateY(-2px);
+    background: #7c6be0;
+    box-shadow: 0 12px 35px rgba(124, 107, 224, 0.35);
+  }
+  .demo-test-button:focus-visible {
+    outline: 3px solid #7c6be0;
+    outline-offset: 3px;
+  }
+  @media (max-width: 440px) {
+    .demo-test-button {
+      left: 16px;
+      bottom: 74px;
+    }
+  }
+
+  /* CHILD DETAILS PORTAL */
+  .child-details-body { min-height: 100vh; }
+  .child-details-page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 116px 24px 64px;
+  }
+  .child-details-heading { margin-bottom: 24px; }
+  .child-details-heading .hero-title { margin: 12px 0; }
+  .child-details-heading .hero-subtitle { max-width: 720px; }
+  .child-details-privacy,
+  .child-details-professional-notice {
+    margin: 20px 0;
+    padding: 14px 16px;
+    border: 1px solid #edf0f7;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #5a607f;
+    line-height: 1.6;
+  }
+  .child-details-form,
+  #parentWorkflow,
+  #specialistWorkflow {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .child-details-dashboard-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+    align-items: start;
+    gap: 24px;
+  }
+  .child-details-form-column { min-width: 0; }
+  .iep-summary-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #edf0f7;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #1a1d2e;
+  }
+  .iep-summary-header h2 { margin: 12px 0; }
+  .iep-summary-header > p { margin-bottom: 0; }
+  .iep-summary-section,
+  .iep-summary-metric {
+    padding: 16px;
+    border: 1px solid #edf0f7;
+    border-radius: 12px;
+    background: #ffffff;
+  }
+  .iep-summary-section h3,
+  .iep-summary-metric h3 {
+    margin: 0 0 12px;
+    color: #1a1d2e;
+    font-size: 1rem;
+  }
+  .iep-summary-section > p,
+  .iep-summary-metric > p {
+    margin: 0;
+    color: #5a607f;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .iep-summary-details {
+    display: grid;
+    grid-template-columns: minmax(105px, 0.8fr) minmax(0, 1.2fr);
+    gap: 8px 12px;
+    margin: 0;
+  }
+  .iep-summary-details dt { font-weight: 600; }
+  .iep-summary-details dd {
+    min-width: 0;
+    margin: 0;
+    color: #5a607f;
+    overflow-wrap: anywhere;
+  }
+  .iep-summary-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .iep-summary-metric:last-child { grid-column: 1 / -1; }
+  .iep-summary-metric .hero-badge { display: inline-block; }
+  .iep-summary-metric .tier-mild {
+    border-color: #7c6be0;
+    background: #f1efff;
+    color: #5140b3;
+  }
+  .iep-summary-metric .tier-moderate {
+    border-color: #e9a23b;
+    background: #fff7e8;
+    color: #8a5200;
+  }
+  .iep-summary-metric .tier-severe {
+    border-color: #d96767;
+    background: #fff0f0;
+    color: #9b2c2c;
+  }
+  .iep-summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding-left: 20px;
+    color: #5a607f;
+    overflow-wrap: anywhere;
+  }
+  .iep-summary-source { font-size: 0.9rem; }
+  .iep-summary-actions { flex-direction: column; }
+  .iep-summary-actions .join-submit-btn { width: 100%; }
+  .iep-score-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #parentWorkflow[hidden],
+  #specialistWorkflow[hidden],
+  .child-details-step[hidden],
+  .child-details-actions [hidden],
+  #childDetailsStatus[hidden] { display: none; }
+  .child-details-step,
+  .child-assessment-section {
+    padding: 20px;
+    border: 1px solid #edf0f7;
+    border-radius: 16px;
+    background: #ffffff;
+  }
+  .child-details-step h3,
+  .child-assessment-section h3 {
+    margin: 0 0 16px;
+    color: #1a1d2e;
+  }
+  .child-details-step > p { color: #5a607f; line-height: 1.6; }
+  .child-details-progress {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+  }
+  .child-details-progress li {
+    padding: 7px 12px;
+    border: 1px solid #edf0f7;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #5a607f;
+    font-size: 0.85rem;
+  }
+  .child-details-progress li.active {
+    border-color: #7c6be0;
+    color: #1a1d2e;
+    font-weight: 700;
+  }
+  .child-assessment-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+  .child-assessment-links a { color: #5a607f; font-weight: 600; }
+  .child-milestones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .child-details-consent label { display: flex; align-items: flex-start; gap: 10px; }
+  .child-details-consent input[type="checkbox"] { margin-top: 3px; flex: 0 0 auto; }
+  .child-details-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .child-details-actions .join-submit-btn { flex: 1 1 auto; }
+  .child-details-status {
+    margin: 20px 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #5a607f;
+  }
+  .clinical-report {
+    margin: 24px 0;
+    padding: 24px;
+    border: 1px solid #edf0f7;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #1a1d2e;
+  }
+  .clinical-report[hidden] { display: none; }
+  .clinical-report h1 { margin-top: 0; }
+  .clinical-report h2 {
+    margin-top: 24px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #edf0f7;
+  }
+  .clinical-report dl {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) 2fr;
+    gap: 8px 16px;
+  }
+  .clinical-report dt { font-weight: 700; }
+  .clinical-report dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .clinical-report-disclaimer {
+    padding: 12px;
+    border: 1px solid #edf0f7;
+    border-radius: 10px;
+    color: #5a607f;
+  }
+  @media (max-width: 960px) {
+    .child-details-dashboard-layout { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .child-details-page { padding: 100px 16px 40px; }
+    .nav-container { padding: 0 16px; }
+    .iep-summary-dashboard { padding: 16px; }
+    .child-milestones { grid-template-columns: 1fr; }
+    .child-details-actions { flex-direction: column; }
+    .clinical-report dl { grid-template-columns: 1fr; }
+    .iep-summary-details { grid-template-columns: 1fr; gap: 4px; }
+    .iep-summary-details dd { margin-bottom: 8px; }
+    .iep-summary-metrics { grid-template-columns: 1fr; }
+    .iep-summary-metric:last-child { grid-column: auto; }
+    .iep-score-fields { grid-template-columns: 1fr; }
+  }
+
+  /* Specialist IEP dashboard: intentionally scoped to this assessment route. */
+  body.child-details-specialist-dashboard {
+    min-height: 100vh;
+    background: #f8fafc;
+    color: #1a1d2e;
+  }
+  .child-details-specialist-dashboard .child-details-page {
+    max-width: 1280px;
+    padding-top: 116px;
+  }
+  .child-details-specialist-dashboard .child-details-heading,
+  .child-details-specialist-dashboard > .child-details-page > .child-details-privacy,
+  .child-details-specialist-dashboard > .child-details-page > .child-assessment-links,
+  .child-details-specialist-dashboard #portalAccessMessage {
+    display: none !important;
+  }
+  .child-details-specialist-dashboard .child-details-dashboard-layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr);
+    align-items: start;
+    gap: 24px;
+  }
+  .child-details-specialist-dashboard #specialistWorkflow,
+  .child-details-specialist-dashboard .iep-summary-dashboard {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #edf0f7;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #1a1d2e;
+    box-shadow: 0 10px 30px rgba(26, 29, 46, .06);
+  }
+  .child-details-specialist-dashboard #specialistWorkflowHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 4px;
+    color: #7c6be0;
+    font-size: .91rem;
+    font-weight: 800;
+    letter-spacing: .025em;
+    line-height: 1.35;
+  }
+  .child-details-specialist-dashboard #specialistWorkflowHeading small {
+    color: #6b7280;
+    font-size: .54rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-align: right;
+  }
+  .child-details-specialist-dashboard .child-details-professional-notice {
+    margin: 0;
+    padding: 9px 11px;
+    border-color: #edf0f7;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #5a607f;
+    font-size: .68rem;
+    line-height: 1.45;
+  }
+  .child-details-specialist-dashboard .child-details-form {
+    gap: 11px;
+  }
+  .child-details-specialist-dashboard .iep-scoring-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .child-details-specialist-dashboard .iep-scoring-section > h3,
+  .child-details-specialist-dashboard .iep-source-section > h3 {
+    margin: 0;
+    color: #7c6be0;
+    font-size: .67rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .child-details-specialist-dashboard .iep-candidate-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .child-details-specialist-dashboard .iep-candidate-fields .form-group,
+  .child-details-specialist-dashboard .iep-assessment-table .form-group {
+    min-width: 0;
+    margin: 0;
+  }
+  .child-details-specialist-dashboard .iep-candidate-fields label,
+  .child-details-specialist-dashboard .iep-assessment-table label {
+    display: block;
+    margin-bottom: 5px;
+    color: #5a607f;
+    font-size: .63rem;
+    font-weight: 600;
+  }
+  .child-details-specialist-dashboard input:not([type="checkbox"]),
+  .child-details-specialist-dashboard select,
+  .child-details-specialist-dashboard textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 33px;
+    padding: 6px 10px;
+    border: 1.5px solid #edf0f7;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #1a1d2e;
+    font: 500 .76rem 'Outfit', sans-serif;
+  }
+  .child-details-specialist-dashboard select:focus,
+  .child-details-specialist-dashboard input:focus,
+  .child-details-specialist-dashboard textarea:focus {
+    border-color: #7c6be0;
+    outline: 2px solid rgba(124, 107, 224, .16);
+    outline-offset: 1px;
+  }
+  .child-details-specialist-dashboard .iep-source-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding-top: 11px;
+    border-top: 1px solid #edf0f7;
+  }
+  .child-details-specialist-dashboard .iep-score-source-note {
+    margin: 0;
+    color: #6b7280;
+    font-size: .59rem;
+    line-height: 1.4;
+  }
+  .child-details-specialist-dashboard .iep-assessment-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .child-details-specialist-dashboard .iep-assessment-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+  }
+  .child-details-specialist-dashboard .iep-assessment-table thead th {
+    padding: 5px 4px;
+    color: #6b7280;
+    font-size: .58rem;
+    font-weight: 700;
+    text-align: left;
+    text-transform: uppercase;
+  }
+  .child-details-specialist-dashboard .iep-assessment-table tbody th,
+  .child-details-specialist-dashboard .iep-assessment-table tbody td {
+    padding: 6px 4px;
+    border-top: 1px solid #edf0f7;
+    color: #34394f;
+    font-size: .65rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+  }
+  .child-details-specialist-dashboard .iep-assessment-table tbody th {
+    font-weight: 500;
+  }
+  .child-details-specialist-dashboard .iep-assessment-table select {
+    min-height: 29px;
+    padding: 5px 7px;
+    font-size: .61rem;
+  }
+  .child-details-specialist-dashboard .iep-assessment-table tbody td:nth-child(2) {
+    color: #5a607f;
+    white-space: nowrap;
+  }
+  .child-details-specialist-dashboard .clinical-report-disclaimer {
+    margin: 0;
+    padding: 9px 10px;
+    border-color: #edf0f7;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #5a607f;
+    font-size: .61rem;
+    line-height: 1.45;
+  }
+  .child-details-specialist-dashboard .child-details-actions {
+    gap: 8px;
+  }
+  .child-details-specialist-dashboard .child-details-actions .join-submit-btn {
+    min-height: 36px;
+    padding: 8px 13px;
+    border: 0;
+    border-radius: 999px;
+    background: #7c6be0;
+    color: #fff;
+    font: 700 .78rem 'Outfit', sans-serif;
+  }
+  .child-details-specialist-dashboard .child-details-actions .join-submit-btn:hover {
+    background: #6855d0;
+  }
+  .child-details-specialist-dashboard .iep-additional-notes {
+    margin-top: 2px;
+    padding: 11px;
+    border: 1px solid #edf0f7;
+    border-radius: 12px;
+    background: #f8fafc;
+  }
+  .child-details-specialist-dashboard .iep-additional-notes summary {
+    color: #7c6be0;
+    font-size: .7rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .child-details-specialist-dashboard .iep-additional-notes-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 11px;
+  }
+  .child-details-specialist-dashboard .iep-additional-notes-content .child-assessment-section {
+    padding: 12px;
+    border-color: #edf0f7;
+    background: #ffffff;
+    color: #1a1d2e;
+  }
+  .child-details-specialist-dashboard .iep-additional-notes-content h3 {
+    color: #7c6be0;
+    font-size: .72rem;
+  }
+  .child-details-specialist-dashboard .iep-summary-dashboard {
+    gap: 13px;
+    background: #ffffff;
+  }
+  .child-details-specialist-dashboard .iep-summary-header > .hero-badge,
+  .child-details-specialist-dashboard .iep-summary-header > #iepSummaryHeading,
+  .child-details-specialist-dashboard .iep-summary-header > .clinical-report-disclaimer {
+    display: none;
+  }
+  .child-details-specialist-dashboard .iep-summary-special-heading[hidden] { display: none; }
+  .child-details-specialist-dashboard .iep-summary-special-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .child-details-specialist-dashboard .iep-summary-header h2 {
+    margin: 0;
+    color: #7c6be0;
+    font-size: .88rem;
+    font-weight: 800;
+    letter-spacing: .035em;
+    text-transform: uppercase;
+  }
+  .child-details-specialist-dashboard .iep-summary-patient-line {
+    margin: 4px 0 0;
+    color: #6b7280;
+    font-size: .58rem;
+    line-height: 1.5;
+  }
+  .child-details-specialist-dashboard .iep-summary-header > .clinical-report-disclaimer {
+    margin-top: 8px;
+  }
+  .child-details-specialist-dashboard .iep-summary-header #summarySpecialInterventionTier {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 7px 10px;
+    border: 1px solid #d96767;
+    border-radius: 999px;
+    background: #fff0f0;
+    color: #9b2c2c;
+    font-size: .59rem;
+    font-weight: 800;
+    text-align: center;
+  }
+  .child-details-specialist-dashboard #summarySpecialInterventionTier.tier-mild {
+    border-color: #7c6be0;
+    background: #f1efff;
+    color: #5140b3;
+  }
+  .child-details-specialist-dashboard #summarySpecialInterventionTier.tier-moderate {
+    border-color: #e9a23b;
+    background: #fff7e8;
+    color: #8a5200;
+  }
+  .child-details-specialist-dashboard #summarySpecialInterventionTier.tier-severe {
+    border-color: #d96767;
+    background: #fff0f0;
+    color: #9b2c2c;
+  }
+  .child-details-specialist-dashboard .iep-candidate-summary { display: none; }
+  .child-details-specialist-dashboard .iep-summary-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .child-details-specialist-dashboard .iep-summary-metric:nth-child(2) { display: none; }
+  .child-details-specialist-dashboard .iep-summary-metric:last-child { grid-column: auto; }
+  .child-details-specialist-dashboard .iep-summary-metric {
+    min-width: 0;
+    padding: 12px;
+    border-color: #edf0f7;
+    border-radius: 12px;
+    background: #f8fafc;
+  }
+  .child-details-specialist-dashboard .iep-summary-metric h3 {
+    margin-bottom: 5px;
+    color: #6b7280;
+    font-size: .57rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .child-details-specialist-dashboard .iep-summary-metric p {
+    color: #5a607f;
+    font-size: .72rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .child-details-specialist-dashboard #summaryCompositeScore {
+    color: #7c6be0;
+    font-size: 1.12rem;
+    letter-spacing: .03em;
+  }
+  .child-details-specialist-dashboard .iep-summary-section {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .child-details-specialist-dashboard .iep-summary-section h3 {
+    margin: 0 0 8px;
+    color: #1a1d2e;
+    font-size: .67rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .child-details-specialist-dashboard .iep-summary-section > p {
+    color: #5a607f;
+    font-size: .62rem;
+    line-height: 1.45;
+  }
+  .child-details-specialist-dashboard .iep-summary-list {
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: #34394f;
+    font-size: .65rem;
+    line-height: 1.45;
+  }
+  .child-details-specialist-dashboard #summaryTargetedGoals li {
+    padding: 9px 10px;
+    border: 1px solid #edf0f7;
+    border-left: 3px solid #7c6be0;
+    border-radius: 12px;
+    background: #ffffff;
+  }
+  .child-details-specialist-dashboard #summaryTargetedGoals strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #6855d0;
+    font-size: .58rem;
+    text-transform: uppercase;
+  }
+  .child-details-specialist-dashboard #summaryRecommendations {
+    gap: 3px;
+    padding-left: 14px;
+    list-style: disc;
+  }
+  .child-details-specialist-dashboard #summaryCurrentFindings,
+  .child-details-specialist-dashboard #summarySourceLabel {
+    display: none;
+  }
+  .child-details-specialist-dashboard .iep-summary-actions {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0;
+  }
+  .child-details-specialist-dashboard #summaryPrintReport {
+    display: none;
+  }
+  .child-details-specialist-dashboard #summaryDownloadReport {
+    width: 100%;
+    min-height: 37px;
+    border: 0;
+    border-radius: 999px;
+    background: #7c6be0;
+    color: #fff;
+    font: 700 .82rem 'Outfit', sans-serif;
+  }
+  .child-details-specialist-dashboard #summaryDownloadReport:hover {
+    background: #6855d0;
+  }
+  @media (max-width: 960px) {
+    .child-details-specialist-dashboard .child-details-dashboard-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .child-details-specialist-dashboard .child-details-page { padding: 100px 12px 28px; }
+    .child-details-specialist-dashboard #specialistWorkflow,
+    .child-details-specialist-dashboard .iep-summary-dashboard { padding: 16px; }
+    .child-details-specialist-dashboard .iep-summary-special-heading { align-items: flex-start; flex-direction: column; }
+    .child-details-specialist-dashboard #specialistWorkflowHeading { align-items: flex-start; flex-direction: column; }
+    .child-details-specialist-dashboard #specialistWorkflowHeading small { text-align: left; }
+    .child-details-specialist-dashboard .iep-candidate-fields { grid-template-columns: 1fr; }
+    .child-details-specialist-dashboard .iep-assessment-table tbody th,
+    .child-details-specialist-dashboard .iep-assessment-table tbody td { font-size: .59rem; }
+    .child-details-specialist-dashboard .iep-summary-metrics { grid-template-columns: 1fr 1fr; }
+  }
+  @media print {
+    body[data-print-report="true"] {
+      min-height: 0;
+      overflow: visible;
+      background: #ffffff;
+      color: #111111;
+      font-family: Arial, sans-serif;
+    }
+    body[data-print-report="true"] > header,
+    body[data-print-report="true"] .child-details-page > :not(#clinicalReport) {
+      display: none !important;
+    }
+    body[data-print-report="true"] .child-details-page {
+      display: block;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+    body[data-print-report="true"] #clinicalReport,
+    body[data-print-report="true"] #clinicalReport[hidden] {
+      display: block !important;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: #ffffff;
+      color: #111111;
+    }
+    body[data-print-report="true"] #clinicalReport h1,
+    body[data-print-report="true"] #clinicalReport h2 {
+      color: #111111;
+      break-after: avoid;
+    }
+    body[data-print-report="true"] #clinicalReport section,
+    body[data-print-report="true"] #clinicalReport dl {
+      break-inside: avoid;
+    }
+    body[data-print-report="true"] #clinicalReport .clinical-report-disclaimer {
+      border: 1px solid #777777;
+      color: #333333;
+    }
+  }
   
   /* FOOTER */
   footer.site-footer {

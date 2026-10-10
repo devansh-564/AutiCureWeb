@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Synthetic Shape Sorter Pro matching game demonstration." />
+  <title>Shape Sorter Pro | AutiCure Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .shape-demo-body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: #eeebfb;
+      color: #212237;
+      font-family: 'Outfit', sans-serif;
+    }
+    .shape-demo-body .ertqa-nav { display: none; }
+    .shape-demo-shell {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 36px 20px;
+    }
+    .shape-demo-card {
+      width: min(780px, 100%);
+      padding: 27px 38px 25px;
+      border: 1px solid rgba(241, 240, 248, .95);
+      border-radius: 42px;
+      background: #fff;
+      box-shadow: 0 24px 60px rgba(56, 46, 109, .08);
+    }
+    .shape-demo-topline {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .shape-demo-home-link {
+      display: inline-flex;
+      min-height: 36px;
+      align-items: center;
+      justify-content: center;
+      margin: 0 0 13px;
+      padding: 7px 15px;
+      border: 1px solid #dbd8e7;
+      border-radius: 999px;
+      background: #fff;
+      color: #6c5ab5;
+      font: 700 12px 'Outfit', sans-serif;
+      text-decoration: none;
+      transition: background .16s ease, border-color .16s ease, color .16s ease;
+    }
+    .shape-demo-home-link:hover {
+      border-color: #c8bafa;
+      background: #f8f6ff;
+      color: #5035c2;
+    }
+    .shape-demo-home-link:focus-visible {
+      outline: 3px solid #755be8;
+      outline-offset: 3px;
+    }
+    .shape-demo-heart {
+      width: 64px;
+      height: 64px;
+      flex: 0 0 64px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #f0edff;
+      color: #694be6;
+      font-size: 31px;
+      line-height: 1;
+    }
+    .shape-demo-title-block { min-width: 0; flex: 1; }
+    .shape-demo-title-block h1 {
+      margin: 0;
+      color: #202033;
+      font-size: 28px;
+      font-weight: 750;
+      line-height: 1.15;
+      letter-spacing: -.045em;
+    }
+    .shape-demo-title-block p {
+      margin: 5px 0 0;
+      color: #77788a;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .shape-demo-live-badge {
+      flex: 0 0 auto;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: #fff5eb;
+      color: #d07a2e;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .shape-demo-task {
+      min-height: 226px;
+      margin-top: 20px;
+      padding: 21px 22px 19px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed #dedbea;
+      border-radius: 29px;
+      background: #faf9fe;
+      text-align: center;
+    }
+    .shape-demo-instruction {
+      margin: 0 0 16px;
+      color: #49369d;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: .045em;
+    }
+    .shape-demo-target {
+      width: 122px;
+      height: 122px;
+      display: grid;
+      place-items: center;
+      border-radius: 27px;
+      background: #6746e8;
+      box-shadow: 0 11px 22px rgba(102, 71, 230, .22);
+      color: #fff;
+      font-size: 52px;
+      line-height: 1;
+    }
+    .shape-demo-trial-count {
+      margin: 12px 0 0;
+      color: #77788a;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .shape-demo-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 15px;
+    }
+    .shape-demo-option {
+      min-height: 116px;
+      padding: 13px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid #eeedf2;
+      border-radius: 23px;
+      background: #fff;
+      color: #242436;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+    .shape-demo-option:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #c8bafa;
+      background: #fdfcff;
+    }
+    .shape-demo-option:focus-visible,
+    .shape-demo-action:focus-visible {
+      outline: 3px solid #755be8;
+      outline-offset: 3px;
+    }
+    .shape-demo-option:disabled { cursor: default; }
+    .shape-demo-option-icon { font-size: 29px; line-height: 1.1; }
+    .shape-demo-option-label { font-size: 13px; font-weight: 700; }
+    .shape-demo-option.correct { border-color: #65bd8d; background: #f0fbf5; }
+    .shape-demo-option.incorrect { border-color: #e48d97; background: #fff4f5; }
+    .shape-demo-feedback {
+      min-height: 22px;
+      margin: 10px 0 -3px;
+      color: #5b4aa8;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .shape-demo-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 16px;
+      padding: 18px 10px 13px;
+      border: 1px solid #f0eff4;
+      border-radius: 24px;
+      background: #fff;
+    }
+    .shape-demo-metric { min-width: 0; text-align: center; }
+    .shape-demo-metric-value {
+      display: block;
+      color: #604bd0;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .shape-demo-metric-value.green { color: #369a73; }
+    .shape-demo-metric-label {
+      display: block;
+      margin-top: 6px;
+      color: #77788a;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+    .shape-demo-synthetic-note {
+      margin: 12px 0 0;
+      color: #868596;
+      font-size: 11px;
+      line-height: 1.4;
+      text-align: center;
+    }
+    .shape-demo-results { width: min(640px, 100%); }
+    .shape-demo-status-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .shape-demo-status-header .shape-demo-heart { width: 52px; height: 52px; flex-basis: 52px; font-size: 26px; }
+    .shape-demo-status-name { flex: 1; min-width: 0; }
+    .shape-demo-status-name h1 {
+      margin: 0;
+      color: #202033;
+      font-size: 22px;
+      line-height: 1.1;
+      letter-spacing: -.03em;
+    }
+    .shape-demo-status-name p { margin: 5px 0 0; color: #77788a; font-size: 11px; }
+    .shape-demo-sync {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #eaf8f1;
+      color: #399872;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .shape-demo-banner {
+      margin-top: 19px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid #e8f1ed;
+      border-radius: 16px;
+      color: #4d6c5f;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .shape-demo-banner-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #44b783; }
+    .shape-demo-banner-status { margin-left: auto; color: #8a8b98; font-size: 10px; white-space: nowrap; }
+    .shape-demo-results-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; padding: 14px 7px 11px; border-radius: 15px; }
+    .shape-demo-results-metrics .shape-demo-metric-value { font-size: 19px; }
+    .shape-demo-results-metrics .shape-demo-metric-label { font-size: 8px; }
+    .shape-demo-chart-card {
+      margin-top: 15px;
+      padding: 15px 17px 11px;
+      border: 1px solid #f0eff4;
+      border-radius: 19px;
+      background: #fff;
+    }
+    .shape-demo-chart-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      color: #464453;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+    .shape-demo-chart-heading small {
+      margin-left: auto;
+      color: #888795;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      white-space: nowrap;
+    }
+    .shape-demo-chart {
+      display: block;
+      width: 100%;
+      height: 150px;
+      margin-top: 6px;
+    }
+    .shape-demo-chart text { font: 9px 'Outfit', sans-serif; fill: #777687; }
+    .shape-demo-chart .grid { stroke: #eeeef3; stroke-width: 1; }
+    .shape-demo-chart .raw-line { stroke: #d59a72; stroke-width: 2; stroke-dasharray: 4 4; fill: none; }
+    .shape-demo-chart .filtered-line { stroke: #3ca47c; stroke-width: 3; fill: none; }
+    .shape-demo-chart .raw-point { fill: #d59a72; }
+    .shape-demo-chart .filtered-point { fill: #3ca47c; }
+    .shape-demo-grounding {
+      margin-top: 13px;
+      padding: 15px 17px;
+      border: 1px solid #e9e5f7;
+      border-radius: 18px;
+      background: #f8f6ff;
+    }
+    .shape-demo-grounding-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #6756b3;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+    .shape-demo-grounding-heading span:last-child { color: #429276; white-space: nowrap; }
+    .shape-demo-grounding p {
+      margin: 8px 0 0;
+      color: #666576;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+    .shape-demo-result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .shape-demo-action {
+      min-height: 44px;
+      border: 1px solid #dbd8e7;
+      border-radius: 999px;
+      background: #fff;
+      color: #6c5ab5;
+      font: 700 12px 'Outfit', sans-serif;
+      cursor: pointer;
+    }
+    .shape-demo-action.primary { border-color: #202033; background: #202033; color: #fff; }
+    .shape-demo-action:hover { filter: brightness(.97); }
+    .shape-demo-body [hidden] { display: none !important; }
+    @media (max-width: 620px) {
+      .shape-demo-shell { min-height: 100svh; padding: 14px; }
+      .shape-demo-card { padding: 23px 18px 20px; border-radius: 29px; }
+      .shape-demo-heart { width: 48px; height: 48px; flex-basis: 48px; font-size: 25px; }
+      .shape-demo-topline { gap: 11px; }
+      .shape-demo-home-link { min-height: 34px; margin-bottom: 11px; padding: 6px 13px; font-size: 11px; }
+      .shape-demo-title-block h1 { font-size: 21px; }
+      .shape-demo-title-block p { font-size: 11px; }
+      .shape-demo-live-badge { padding: 7px 9px; font-size: 10px; }
+      .shape-demo-task { min-height: 190px; margin-top: 20px; border-radius: 23px; }
+      .shape-demo-target { width: 100px; height: 100px; font-size: 44px; }
+      .shape-demo-options { gap: 8px; margin-top: 14px; }
+      .shape-demo-option { min-height: 96px; border-radius: 17px; }
+      .shape-demo-option-icon { font-size: 24px; }
+      .shape-demo-option-label { font-size: 10px; }
+      .shape-demo-metrics { margin-top: 16px; padding: 13px 5px 10px; border-radius: 18px; }
+      .shape-demo-metric-value { font-size: 17px; }
+      .shape-demo-metric-label { font-size: 8px; }
+      .shape-demo-results-metrics .shape-demo-metric-value { font-size: 15px; }
+      .shape-demo-results-metrics .shape-demo-metric-label { font-size: 7px; }
+      .shape-demo-chart-card { padding: 12px 10px; }
+      .shape-demo-chart-heading { flex-wrap: wrap; font-size: 8px; }
+      .shape-demo-chart-heading small { width: 100%; margin-left: 0; }
+      .shape-demo-grounding { padding: 12px; }
+      .shape-demo-grounding-heading { font-size: 7px; }
+      .shape-demo-result-actions { gap: 8px; }
+      .shape-demo-action { font-size: 10px; }
+    }
+    @media print {
+      @page { size: auto; margin: 14mm; }
+      body.shape-demo-body { min-height: 0; overflow: visible; background: #fff; }
+      .shape-demo-shell { min-height: 0; display: block; padding: 0; }
+      #activeSessionCard, .shape-demo-result-actions { display: none !important; }
+      .shape-demo-home-link { display: none !important; }
+      .shape-demo-results, .shape-demo-results[hidden] {
+        display: block !important;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .shape-demo-card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body class="shape-demo-body">
+  <main class="shape-demo-shell">
+    <section id="activeSessionCard" class="shape-demo-card" aria-labelledby="activeTitle">
+      <a class="shape-demo-home-link" href="/index.html">← Back to Home</a>
+      <header class="shape-demo-topline">
+        <div class="shape-demo-heart" aria-hidden="true">💜</div>
+        <div class="shape-demo-title-block">
+          <h1 id="activeTitle">Shape Sorter Pro</h1>
+          <p>IEP Goal 3.2 · Tactile-Visual Alignment</p>
+        </div>
+        <span class="shape-demo-live-badge">Active Session</span>
+      </header>
+
+      <section class="shape-demo-task" aria-live="polite">
+        <p id="shapeInstruction" class="shape-demo-instruction">FIND &amp; TAP THE PURPLE STAR</p>
+        <div id="targetShape" class="shape-demo-target" aria-label="Target shape">★</div>
+        <p id="trialProgress" class="shape-demo-trial-count">Trial 1 of 5</p>
+      </section>
+
+      <div id="shapeOptions" class="shape-demo-options" role="group" aria-label="Shape matching options"></div>
+      <p id="shapeFeedback" class="shape-demo-feedback" role="status" aria-live="polite"></p>
+
+      <section class="shape-demo-metrics" aria-label="Synthetic demonstration indicators">
+        <div class="shape-demo-metric">
+          <span id="liveMood" class="shape-demo-metric-value green">—</span>
+          <span class="shape-demo-metric-label">Simulated Mood</span>
+        </div>
+        <div class="shape-demo-metric">
+          <span id="focusIndex" class="shape-demo-metric-value">—</span>
+          <span class="shape-demo-metric-label">Simulated Focus</span>
+        </div>
+        <div class="shape-demo-metric">
+          <span id="responseTime" class="shape-demo-metric-value">—</span>
+          <span class="shape-demo-metric-label">Response Time</span>
+        </div>
+        <div class="shape-demo-metric">
+          <span id="liveAccuracy" class="shape-demo-metric-value">—</span>
+          <span class="shape-demo-metric-label">Accuracy</span>
+        </div>
+      </section>
+      <p class="shape-demo-synthetic-note">Synthetic game and telemetry demo only. Mood and focus are simulated indicators, not clinical measurements.</p>
+    </section>
+
+    <section id="completedDashboard" class="shape-demo-card shape-demo-results" aria-labelledby="statusTitle" hidden>
+      <a class="shape-demo-home-link" href="/index.html">← Back to Home</a>
+      <header class="shape-demo-status-header">
+        <div class="shape-demo-heart" aria-hidden="true">💜</div>
+        <div class="shape-demo-status-name">
+          <h1 id="statusTitle">Synthetic Demo Session</h1>
+          <p>AutiCure demo profile · Synthetic data only</p>
+        </div>
+        <span class="shape-demo-sync">● Demo Complete</span>
+      </header>
+
+      <div class="shape-demo-banner">
+        <span class="shape-demo-banner-dot" aria-hidden="true"></span>
+        <span>Today's Telemetry: Synthetic game-session summary</span>
+        <span class="shape-demo-banner-status">Session Complete</span>
+      </div>
+
+      <section class="shape-demo-metrics shape-demo-results-metrics" aria-label="Session result metrics">
+        <div class="shape-demo-metric">
+          <span id="meanLatency" class="shape-demo-metric-value green">—</span>
+          <span class="shape-demo-metric-label">Mean Latency</span>
+        </div>
+        <div class="shape-demo-metric">
+          <span id="sessionAccuracy" class="shape-demo-metric-value">—</span>
+          <span class="shape-demo-metric-label">Accuracy</span>
+        </div>
+        <div class="shape-demo-metric">
+          <span id="filteredTrials" class="shape-demo-metric-value green">—</span>
+          <span class="shape-demo-metric-label">Latency Smoothed</span>
+        </div>
+        <div class="shape-demo-metric">
+          <span id="finalFocus" class="shape-demo-metric-value">—</span>
+          <span class="shape-demo-metric-label">Simulated Focus</span>
+        </div>
+      </section>
+
+      <section class="shape-demo-chart-card" aria-labelledby="chartHeading">
+        <h2 id="chartHeading" class="shape-demo-chart-heading">
+          Trial latency (raw response vs smoothed estimate)
+          <small><span style="color:#d59a72">● Raw</span> &nbsp; <span style="color:#3ca47c">● Smoothed</span></small>
+        </h2>
+        <svg id="latencyChart" class="shape-demo-chart" viewBox="0 0 600 180" role="img" aria-label="Graph of raw response latency and smoothed estimate by trial"></svg>
+      </section>
+
+      <section class="shape-demo-grounding" aria-label="Demo telemetry explanation">
+        <div class="shape-demo-grounding-heading">
+          <span>Synthetic telemetry visualization · Demo only</span>
+          <span id="demoConfidence">Based on 5 trials</span>
+        </div>
+        <p id="demoSummary">This chart summarizes response times and answer accuracy measured during this synthetic game session. The smoothed line is a simple demo filter, not a clinical inference. Mood, focus, and tremor are not measured or diagnosed.</p>
+      </section>
+
+      <div class="shape-demo-result-actions">
+        <button id="exportClinicalPdf" class="shape-demo-action primary" type="button">▣ &nbsp; Export Clinical PDF</button>
+        <button id="rerunSession" class="shape-demo-action" type="button">↻ &nbsp; Re-run Session</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const TOTAL_TRIALS = 5;
+      const OPTIONS = [
+        { id: 'star', label: 'Purple Star', color: '#6949e8', symbol: '★' },
+        { id: 'circle', label: 'Green Circle', color: '#39a77d', symbol: '●' },
+        { id: 'triangle', label: 'Orange Triangle', color: '#e17c36', symbol: '▲' }
+      ];
+      const PLAN = ['star', 'circle', 'triangle', 'star', 'circle'];
+      const activeCard = document.getElementById('activeSessionCard');
+      const resultsCard = document.getElementById('completedDashboard');
+      const optionRoot = document.getElementById('shapeOptions');
+      const feedback = document.getElementById('shapeFeedback');
+      const trials = [];
+      let activeIndex = -1;
+      let startedAt = 0;
+      let sessionActive = false;
+
+      function shuffled(items) {
+        const list = [...items];
+        for (let index = list.length - 1; index > 0; index--) {
+          const other = Math.floor(Math.random() * (index + 1));
+          [list[index], list[other]] = [list[other], list[index]];
+        }
+        return list;
+      }
+
+      function showTrial() {
+        const targetId = PLAN[activeIndex];
+        const target = OPTIONS.find(option => option.id === targetId);
+        document.getElementById('shapeInstruction').textContent = `FIND & TAP THE ${target.label.toUpperCase()}`;
+        document.getElementById('targetShape').textContent = target.symbol;
+        document.getElementById('targetShape').style.color = '#fff';
+        document.getElementById('trialProgress').textContent = `Trial ${activeIndex + 1} of ${TOTAL_TRIALS}`;
+        optionRoot.replaceChildren();
+        shuffled(OPTIONS).forEach(option => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'shape-demo-option';
+          button.setAttribute('aria-label', option.label);
+          const icon = document.createElement('span');
+          icon.className = 'shape-demo-option-icon';
+          icon.style.color = option.color;
+          icon.textContent = option.symbol;
+          const label = document.createElement('span');
+          label.className = 'shape-demo-option-label';
+          label.textContent = option.label;
+          button.append(icon, label);
+          button.addEventListener('click', () => answerTrial(option, button), { once: true });
+          optionRoot.appendChild(button);
+        });
+        feedback.textContent = '';
+        startedAt = performance.now();
+        sessionActive = true;
+      }
+
+      function startSession() {
+        trials.length = 0;
+        activeIndex = 0;
+        sessionActive = true;
+        resultsCard.hidden = true;
+        activeCard.hidden = false;
+        document.getElementById('liveMood').textContent = '—';
+        document.getElementById('focusIndex').textContent = '—';
+        document.getElementById('responseTime').textContent = '—';
+        document.getElementById('liveAccuracy').textContent = '—';
+        showTrial();
+      }
+
+      function answerTrial(selected, button) {
+        if (!sessionActive) return;
+        sessionActive = false;
+        const expected = OPTIONS.find(option => option.id === PLAN[activeIndex]);
+        const correct = selected.id === expected.id;
+        const latencyMs = Math.max(1, Math.round(performance.now() - startedAt));
+        trials.push({ target: expected.label, selected: selected.label, correct, latencyMs });
+        [...optionRoot.querySelectorAll('button')].forEach(optionButton => {
+          optionButton.disabled = true;
+          if (optionButton.getAttribute('aria-label') === expected.label) optionButton.classList.add('correct');
+        });
+        if (!correct) button.classList.add('incorrect');
+        feedback.textContent = correct ? 'Correct match.' : `Try the ${expected.label} next time.`;
+        updateActiveMetrics(latencyMs);
+        window.setTimeout(() => {
+          activeIndex += 1;
+          if (activeIndex >= TOTAL_TRIALS) {
+            finishSession();
+          } else {
+            showTrial();
+          }
+        }, 450);
+      }
+
+      function updateActiveMetrics(latencyMs) {
+        const correctCount = trials.filter(trial => trial.correct).length;
+        const accuracy = Math.round(correctCount / trials.length * 100);
+        const simulatedMood = Math.min(98, 72 + correctCount * 4 + Math.round(Math.random() * 5));
+        const simulatedFocus = Math.min(98, 58 + accuracy * .32 + Math.round(Math.random() * 4));
+        document.getElementById('liveMood').textContent = `${simulatedMood}%`;
+        document.getElementById('focusIndex').textContent = `${Math.round(simulatedFocus)}%`;
+        document.getElementById('responseTime').textContent = `${latencyMs} ms`;
+        document.getElementById('liveAccuracy').textContent = `${accuracy}%`;
+      }
+
+      function kalmanSmooth(values) {
+        const processNoise = .02;
+        const measurementNoise = .18;
+        let estimate = values[0];
+        let errorEstimate = 1;
+        return values.map((measurement, index) => {
+          if (index === 0) return estimate;
+          const predictedError = errorEstimate + processNoise;
+          const gain = predictedError / (predictedError + measurementNoise);
+          estimate += gain * (measurement - estimate);
+          errorEstimate = (1 - gain) * predictedError;
+          return estimate;
+        });
+      }
+
+      function drawLatencyChart(rawValues, filteredValues) {
+        const svg = document.getElementById('latencyChart');
+        svg.replaceChildren();
+        const ns = 'http://www.w3.org/2000/svg';
+        const add = (name, attrs, text) => {
+          const node = document.createElementNS(ns, name);
+          Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+          if (text) node.textContent = text;
+          svg.appendChild(node);
+          return node;
+        };
+        const width = 600, height = 180, left = 32, right = 18, top = 18, bottom = 30;
+        const max = Math.max(...rawValues, ...filteredValues) * 1.12;
+        const min = Math.min(...rawValues, ...filteredValues) * .78;
+        const x = index => left + index * (width - left - right) / (TOTAL_TRIALS - 1);
+        const y = value => top + (max === min ? .5 : (max - value) / (max - min)) * (height - top - bottom);
+        for (let grid = 0; grid < 3; grid++) {
+          const gy = top + grid * (height - top - bottom) / 2;
+          add('line', { x1:left, y1:gy, x2:width-right, y2:gy, class:'grid' });
+        }
+        const rawPoints = rawValues.map((value, index) => `${x(index)},${y(value)}`).join(' ');
+        const filteredPoints = filteredValues.map((value, index) => `${x(index)},${y(value)}`).join(' ');
+        add('polyline', { points:rawPoints, class:'raw-line' });
+        add('polyline', { points:filteredPoints, class:'filtered-line' });
+        rawValues.forEach((value, index) => {
+          add('circle', { cx:x(index), cy:y(value), r:3.5, class:'raw-point' });
+          add('circle', { cx:x(index), cy:y(filteredValues[index]), r:4, class:'filtered-point' });
+          add('text', { x:x(index), y:height-7, 'text-anchor':'middle' }, `T${index + 1}`);
+        });
+      }
+
+      function finishSession() {
+        sessionActive = false;
+        const correctCount = trials.filter(trial => trial.correct).length;
+        const accuracy = Math.round(correctCount / TOTAL_TRIALS * 100);
+        const latencies = trials.map(trial => trial.latencyMs);
+        const filtered = kalmanSmooth(latencies);
+        const meanLatency = latencies.reduce((sum, value) => sum + value, 0) / TOTAL_TRIALS;
+        const finalFocus = Math.round(Math.min(98, 58 + accuracy * .32));
+        document.getElementById('meanLatency').textContent = `${(meanLatency / 1000).toFixed(2)}s`;
+        document.getElementById('sessionAccuracy').textContent = `${accuracy}%`;
+        document.getElementById('filteredTrials').textContent = `${TOTAL_TRIALS}`;
+        document.getElementById('finalFocus').textContent = `${finalFocus}%`;
+        document.getElementById('demoConfidence').textContent = `${TOTAL_TRIALS} demo trials`;
+        document.getElementById('demoSummary').textContent =
+          `This synthetic game session recorded ${correctCount} correct matches out of ${TOTAL_TRIALS} (${accuracy}% accuracy), with a mean response time of ${(meanLatency / 1000).toFixed(2)} seconds. The green series is a simple Kalman-smoothed view of these response times only; simulated mood and focus values are not clinical measurements.`;
+        drawLatencyChart(latencies, filtered);
+        activeCard.hidden = true;
+        resultsCard.hidden = false;
+        resultsCard.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+
+      function rerunSession() {
+        sessionActive = false;
+        trials.length = 0;
+        activeIndex = -1;
+        resultsCard.hidden = true;
+        activeCard.hidden = false;
+        optionRoot.replaceChildren();
+        feedback.textContent = '';
+        document.getElementById('trialProgress').textContent = 'Trial 1 of 5';
+        document.getElementById('shapeInstruction').textContent = 'FIND & TAP THE PURPLE STAR';
+        document.getElementById('targetShape').textContent = '★';
+        document.getElementById('liveMood').textContent = '—';
+        document.getElementById('focusIndex').textContent = '—';
+        document.getElementById('responseTime').textContent = '—';
+        document.getElementById('liveAccuracy').textContent = '—';
+        startSession();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.getElementById('rerunSession').addEventListener('click', rerunSession);
+      document.getElementById('exportClinicalPdf').addEventListener('click', () => {
+        if (trials.length === TOTAL_TRIALS) window.print();
+      });
+      startSession();
+    })();
+  </script>
+</body>
+</html>

@@ -56,8 +56,8 @@
         
         <div class="hero-stats-strip">
           <div class="h-stat-item">
-            <span class="h-stat-num">4,000+</span>
-            <span class="h-stat-lbl">Telemetry Data Points</span>
+            <span class="h-stat-num">200+</span>
+            <span class="h-stat-lbl">Children Supported</span>
           </div>
           <div class="h-stat-divider"></div>
           <div class="h-stat-item">
@@ -66,8 +66,8 @@
           </div>
           <div class="h-stat-divider"></div>
           <div class="h-stat-item">
-            <span class="h-stat-num">87%</span>
-            <span class="h-stat-lbl">Avg. Skill Improvement</span>
+            <span class="h-stat-num">10+</span>
+            <span class="h-stat-lbl">Schools</span>
           </div>
         </div>
       </div>
@@ -416,23 +416,23 @@
       <form id="joinForm" class="join-form">
         <div class="form-group">
           <label for="joinName">Full Name *</label>
-          <input type="text" id="joinName" required placeholder="e.g. Dr. Rajesh Kumar / Anita Sharma" />
+          <input type="text" id="joinName" name="fullName" required maxlength="120" autocomplete="name" placeholder="e.g. Dr. Rajesh Kumar / Anita Sharma" />
         </div>
 
         <div class="form-row">
           <div class="form-group">
             <label for="joinEmail">Email Address *</label>
-            <input type="email" id="joinEmail" required placeholder="name@example.com" />
+            <input type="email" id="joinEmail" name="email" required maxlength="254" autocomplete="email" placeholder="name@example.com" />
           </div>
           <div class="form-group">
             <label for="joinPhone">Phone Number</label>
-            <input type="tel" id="joinPhone" placeholder="+91 98765 43210" />
+            <input type="tel" id="joinPhone" name="phone" maxlength="30" autocomplete="tel" placeholder="+91 98765 43210" />
           </div>
         </div>
 
         <div class="form-group">
           <label for="joinRole">Select Your Primary Role *</label>
-          <select id="joinRole" required>
+          <select id="joinRole" name="role" required>
             <option value="" disabled selected>-- Choose Role --</option>
             <option value="parent">Parent / Guardian</option>
             <option value="therapist">Developmental Therapist / Clinical Specialist</option>
@@ -446,52 +446,61 @@
         <div id="dynamicFieldsContainer" class="dynamic-fields-container">
           <div id="fields-parent" class="role-fields">
             <div class="form-group">
-              <label for="childAge">Child's Age</label>
-              <input type="text" id="childAge" placeholder="e.g., 5 years" disabled />
+              <label for="childAge">Child's date of birth or age</label>
+              <input type="text" id="childAge" name="childAgeOrDateOfBirth" maxlength="40" placeholder="e.g., 5 years or 2019-04" disabled />
             </div>
             <div class="form-group">
               <label for="primaryConcern">Primary Development Area</label>
-              <input type="text" id="primaryConcern" placeholder="e.g. Speech, Sensory Integration, Social Interaction" disabled />
+              <input type="text" id="primaryConcern" name="primaryDevelopmentArea" maxlength="300" placeholder="e.g. Speech, Sensory Integration, Social Interaction" disabled />
+            </div>
+            <div class="form-group">
+              <a class="nav-btn-primary" role="button" href="/assessments/special-education?childId=DEMO-A" target="_blank" rel="noopener">Child Details</a>
+            </div>
+            <div class="form-group">
+              <p id="parentPrivacyNotice">Privacy notice: Your details are sent to this site's backend for request validation only. They are not saved or sent to Hindsight. Please do not include medical records or other highly sensitive information.</p>
+              <label for="parentConsent"><input type="checkbox" id="parentConsent" name="parentConsent" required aria-describedby="parentPrivacyNotice" disabled /> I am the child's parent or guardian and consent to AutiCure receiving these details for this request.</label>
             </div>
           </div>
 
           <div id="fields-therapist" class="role-fields">
             <div class="form-group">
               <label for="specialization">Therapeutic Specialization</label>
-              <input type="text" id="specialization" placeholder="e.g. Occupational Therapy, Speech-Language Pathology" disabled />
+              <input type="text" id="specialization" name="specialization" maxlength="160" placeholder="e.g. Occupational Therapy, Speech-Language Pathology" disabled />
             </div>
             <div class="form-group">
               <label for="rciNo">RCI Registration Number (Optional)</label>
-              <input type="text" id="rciNo" placeholder="e.g. RCI/12345/2021" disabled />
+              <input type="text" id="rciNo" name="rciNumber" maxlength="80" placeholder="e.g. RCI/12345/2021" disabled />
             </div>
           </div>
 
           <div id="fields-educator" class="role-fields">
             <div class="form-group">
               <label for="schoolName">School / Institution Name</label>
-              <input type="text" id="schoolName" placeholder="e.g. Greenfield Academy" disabled />
+              <input type="text" id="schoolName" name="schoolOrInstitution" maxlength="160" placeholder="e.g. Greenfield Academy" disabled />
             </div>
           </div>
 
           <div id="fields-caregiver" class="role-fields">
             <div class="form-group">
               <label for="experienceYears">Years of Special Needs Experience</label>
-              <input type="text" id="experienceYears" placeholder="e.g. 3 years" disabled />
+              <input type="text" id="experienceYears" name="experienceYears" maxlength="40" placeholder="e.g. 3 years" disabled />
             </div>
           </div>
 
           <div id="fields-partner" class="role-fields">
             <div class="form-group">
               <label for="institutionType">Institution / Organization Name</label>
-              <input type="text" id="institutionType" placeholder="e.g. Apex Hospital / Foundation" disabled />
+              <input type="text" id="institutionType" name="institutionName" maxlength="160" placeholder="e.g. Apex Hospital / Foundation" disabled />
             </div>
           </div>
         </div>
 
         <div class="form-group">
-          <label for="joinMessage">Message or Specific Requests</label>
-          <textarea id="joinMessage" rows="3" placeholder="Tell us how we can best support you..."></textarea>
+          <label for="joinMessage">Message or Specific Requests / Additional Information</label>
+          <textarea id="joinMessage" name="message" rows="3" maxlength="2000" placeholder="Tell us how we can best support you..."></textarea>
         </div>
+
+        <p id="joinStatus" role="status" aria-live="polite" hidden></p>
 
         <button type="submit" class="join-submit-btn">
           <span>Join the Ecosystem</span> &rarr;
@@ -534,10 +543,18 @@
     </div>
   </footer>
 
+  <a
+    id="demoTestButton"
+    class="demo-test-button"
+    href="/shape-sorter-demo.html"
+    aria-label="Open the synthetic demo clinical assessment"
+  >Demo Test</a>
+
   <!-- Scripts -->
   <script src="data.js"></script>
   <script src="app.js"></script>
   <script src="script.js"></script>
+  <script src="/vendor/marked/marked.umd.js"></script>
   <script src="public/ai-assistant.js"></script>
 </body>
 </html>

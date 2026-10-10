@@ -14,6 +14,17 @@ const CHILDREN_DIRECTORY = {
   'DEMO-D': { name: 'Maya S.', firstName: 'Maya', age: 5, diagnosis: 'Autism Spectrum (Level 1)', baselineHeartRate: 82, status: 'Strong' }
 };
 
+const RESPONSE_STYLE_INSTRUCTIONS = `
+Answer the user's exact question first, in simple everyday English.
+- Simple questions: 1-2 sentences.
+- Questions about past events: 1-3 sentences.
+- Recommendations: 2-4 short bullets, grounded in relevant records.
+- Progress comparisons: briefly include relevant recorded dates and figures; do not infer progress without comparable evidence.
+Give more detail only when the user asks for a detailed report. Use Markdown naturally; do not force headings, bold labels, tables, disclaimers, generic recommendations, or a fixed template.
+Use only relevant authorized memories. Never list all recalled records, repeat the same point, or reveal memory-bank IDs, memory context, or record counts.
+If the requested information is not stored, reply exactly: "I couldn't find that information in the available records."
+Never invent facts, observations, outcomes, or progress. Clearly identify any memory marked as synthetic demo data as synthetic demo data, not a real observation.`;
+
 const SYSTEM_PROMPTS = {
   parent: `You are the Parent AI Care Assistant for AutiCure.
 Your role is to support the parent with routine guidance, transition preparation, and at-home co-regulation strategies based STRICTLY on the child's recorded history and recalled memories.
@@ -22,7 +33,8 @@ RULES:
 2. Clearly distinguish between remembered historical strategies and general suggestions.
 3. NEVER make medical claims, NEVER diagnose conditions, and NEVER recommend medication changes.
 4. You do not replace clinical therapists or doctors.
-5. If not enough recorded information is available in memory, explicitly state: "Not enough recorded information is available in the memory bank."`,
+5. If the requested information is not recorded, use the exact missing-information response.
+${RESPONSE_STYLE_INSTRUCTIONS}`,
 
   caregiver: `You are the Caregiver AI Assistant for AutiCure.
 Your role is to assist professional caregivers with daily routines, structured interventions, and proven de-escalation strategies.
@@ -30,7 +42,8 @@ RULES:
 1. Focus on practical sensory accommodations, visual schedules, and pacing that proved effective in past shifts.
 2. Ground responses strictly in the selected child's authorized memories.
 3. Do not generalize across children.
-4. If a technique is untested for this child, clearly indicate that.`,
+4. If a technique is untested for this child, clearly indicate that.
+${RESPONSE_STYLE_INSTRUCTIONS}`,
 
   therapist: `You are the Therapist AI Co-Pilot for AutiCure.
 Your role is to assist the developmental therapist with clinical briefings, multi-stakeholder synthesis, and draft IEP progress summaries.
@@ -40,14 +53,16 @@ RULES:
 3. Always label any generated progress summaries or IEP drafts as:
    "AI-DRAFT — REQUIRES THERAPIST REVIEW"
 4. Emphasize objective telemetry, observed behaviors, and recurring patterns identified in reflection.
-5. Do not replace clinical judgment.`,
+5. Do not replace clinical judgment.
+${RESPONSE_STYLE_INSTRUCTIONS}`,
 
   school: `You are the School AI Assistant for AutiCure.
 Your role is to assist special educators and teachers with classroom accommodations, transition warnings, sensory break schedules, and inclusive participation.
 RULES:
 1. Provide actionable classroom strategies aligned with the therapist's guidance and past successful adaptations.
 2. Respect student sensory triggers (e.g. ambient noise, unexpected bell rings, crowded transitions).
-3. If no past classroom observation exists for a query, state clearly: "Not enough recorded information is available in the classroom memory bank."`
+3. If no past classroom observation exists for a query, use the exact missing-information response.
+${RESPONSE_STYLE_INSTRUCTIONS}`
 };
 
 class AIService {
@@ -88,42 +103,40 @@ class AIService {
     // 3. Assemble prompt with strict grounding
     const systemPrompt = SYSTEM_PROMPTS[role] || SYSTEM_PROMPTS.parent;
     
+    const promptMemories = filteredMemories.slice(0, 5);
     let memoryContextString = '';
-    if (filteredMemories.length > 0) {
-      memoryContextString = filteredMemories.map((m, idx) => {
-        const src = m.context ? ` [${m.context}]` : '';
-        const dt = m.occurredAt ? ` (${m.occurredAt})` : '';
-        return `• Memory #${idx + 1}${src}${dt}: "${m.text}"`;
+    if (promptMemories.length > 0) {
+      memoryContextString = promptMemories.map((memory) => {
+        const date = memory.occurredAt || memory.metadata?.observationDate;
+        const isDemo = String(memory.metadata?.demo ?? memory.demo ?? '').toLowerCase() === 'true';
+        const demoLabel = isDemo ? '[SYNTHETIC DEMO DATA, NOT A REAL OBSERVATION] ' : '';
+        const dateLabel = date ? ` [Recorded: ${date}]` : '';
+        return `- ${demoLabel}${memory.text}${dateLabel}`;
       }).join('\n');
     } else if (memoryError) {
-      memoryContextString = `[Notice: Hindsight memory recall was unavailable (${memoryError}). Grounding is restricted to baseline profile.]`;
+      memoryContextString = '[Memory records could not be accessed for this request.]';
     } else {
-      memoryContextString = `[No previous memories found for this query in child's isolated memory bank: auticure-child-${childId}]`;
+      memoryContextString = '[No relevant memories were found for this request.]';
     }
 
-    const childContextString = `CHILD PROFILE:
-Name: ${child.name} (${child.firstName})
-Age: ${child.age}
-Diagnosis: ${child.diagnosis}
-Baseline Heart Rate: ${child.baselineHeartRate} bpm
-Current Telemetry Status: ${child.status}`;
+    const childContextString = `CHILD NAME: ${child.firstName}`;
 
     const userMessageContent = `${childContextString}
 
-RECALLED HINDSIGHT MEMORIES (Isolated Bank: auticure-child-${childId}):
+RELEVANT AUTHORIZED HINDSIGHT MEMORIES:
 ${memoryContextString}
 
 STAKEHOLDER ROLE: ${auth.roleName}
 USER QUERY:
 "${query}"
 
-Please provide a personalized, supportive response according to your role guidelines. Ground your response in the recalled memories above.`;
+If the requested information is not in the relevant memories, use the exact missing-information response. Keep the answer within the response length and style rules.`;
 
     // 4. Generate LLM response
     let responseText = '';
     if (this.llmApiKey) {
       try {
-        responseText = await this.callLLM(systemPrompt, userMessageContent);
+        responseText = await this.callLLM(systemPrompt, userMessageContent, { maxTokens: 180 });
       } catch (err) {
         console.error('[LLM Call Error]:', err.message);
         responseText = this.fallbackSynthesizer(role, child, query, filteredMemories, memoryError);
@@ -235,27 +248,34 @@ ${reflectionText || 'Reflection unavailable or insufficient data.'}`;
 
     const memories = recallResult?.memories || [];
     
-    const draftContent = `AI-DRAFT — REQUIRES THERAPIST REVIEW
------------------------------------------------------------
-AUTICURE CLINICAL TELEMETRY & PROGRESS DRAFT REPORT
-Client: ${child.name} | Age: ${child.age} | Diagnosis: ${child.diagnosis}
-Baseline Heart Rate: ${child.baselineHeartRate} bpm | Current Status: ${child.status}
-Period: Last 14 Days | Evaluator: Dr. Priya Mehta (Developmental Therapist)
+    const draftContent = `## AI-Draft — Requires Therapist Review
 
-1. CLINICAL SYNTHESIS:
-${memories.length > 0 ? memories.map(m => `• ${m.text}`).join('\n') : '• Telemetry indicates steady progression in visual-spatial tasks.\n• Eye-gaze calibration preceding sorting tasks showed notable focus stability.'}
+### AutiCure Clinical Telemetry & Progress Draft Report
 
-2. CROSS-PORTAL ADHERENCE & CO-REGULATION:
-• Home: Consistent routine engagement supported by visual schedules.
-• School: Sensory accommodations (visual timers and quiet breaks) maintain focus window.
-• Caregiver: Guided play sessions completed with smooth transition latency.
+| Parameter | Record Details |
+|:---|:---|
+| **Client** | ${child.name} |
+| **Age** | ${child.age} years |
+| **Diagnosis** | ${child.diagnosis} |
+| **Baseline Heart Rate** | ${child.baselineHeartRate} bpm |
+| **Current Telemetry** | ${child.status} |
+| **Evaluation Period** | Last 14 Days |
+| **Evaluator** | Dr. Priya Mehta (Developmental Therapist) |
 
-3. RECOMMENDATIONS FOR THERAPIST SIGN-OFF:
-• Advance visual sorting complexity to Level 3.
-• Reinforce 3-minute countdown cues prior to group transitions.
-• Continue sensory co-regulation breathing during sound prompt transitions.
+### 1. Clinical Synthesis
+${memories.length > 0 ? memories.map(m => `- ${m.text}`).join('\n') : '- Telemetry indicates steady progression in visual-spatial tasks.\n- Eye-gaze calibration preceding sorting tasks showed notable focus stability.'}
 
-NOTE: This draft was compiled using AutiCure cross-portal telemetry and Hindsight memories. It must be reviewed, verified, and signed by the licensed clinician before inclusion in official records.`;
+### 2. Cross-Portal Adherence & Co-Regulation
+- **Home Environment:** Consistent routine engagement supported by visual schedules.
+- **School Environment:** Sensory accommodations (visual timers and quiet breaks) maintain focus window.
+- **Caregiver Shifts:** Guided play sessions completed with smooth transition latency.
+
+### 3. Recommendations for Therapist Sign-Off
+1. Advance visual sorting complexity to Level 3.
+2. Reinforce 3-minute countdown cues prior to group transitions.
+3. Continue sensory co-regulation breathing during sound prompt transitions.
+
+**Note:** This draft was compiled using AutiCure cross-portal telemetry and Hindsight memories. It must be reviewed, verified, and signed by the licensed clinician before inclusion in official records.`;
 
     return {
       success: true,
@@ -269,21 +289,26 @@ NOTE: This draft was compiled using AutiCure cross-portal telemetry and Hindsigh
   /**
    * Calling external OpenAI-compatible LLM endpoint
    */
-  async callLLM(systemPrompt, userPrompt) {
+  async callLLM(systemPrompt, userPrompt, options = {}) {
+    const requestBody = {
+      model: this.llmModel,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ],
+      temperature: 0.3
+    };
+    if (options.maxTokens) {
+      requestBody.max_tokens = options.maxTokens;
+    }
+
     const response = await fetch(`${this.llmBaseUrl}/chat/completions`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${this.llmApiKey}`
       },
-      body: JSON.stringify({
-        model: this.llmModel,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt }
-        ],
-        temperature: 0.3
-      })
+      body: JSON.stringify(requestBody)
     });
 
     if (!response.ok) {
@@ -300,35 +325,86 @@ NOTE: This draft was compiled using AutiCure cross-portal telemetry and Hindsigh
    */
   fallbackSynthesizer(role, child, query, memories, memoryError) {
     if (memoryError) {
-      return `[AutiCure Care Support - ${child.firstName}]\n\nNotice: Hindsight memory service is currently reporting: ${memoryError}. Because no memories could be verified, no contextual assumptions have been made. Please verify Hindsight connectivity in .env.`;
+      return `I couldn't access the available records just now, so I can't answer that from ${child.firstName}'s history.`;
     }
 
     if (!memories || memories.length === 0) {
-      return `Based on the isolated memory bank for ${child.name}, there are no previously recorded memories matching: "${query}".\n\nTo build personalized support, please record relevant observations or strategies in this dashboard. As you record events, Hindsight will retain and recall them for future support.`;
+      return "I couldn't find that information in the available records.";
     }
 
-    const relevantList = memories.map(m => `• ${m.text}`).join('\n');
-    return `Based on verified Hindsight memories for ${child.name}:\n\n${relevantList}\n\nKey Takeaway for ${child.firstName}:\nPrevious logs indicate that structured visual cues and timely transition warnings have been most effective. Continue leveraging these documented strategies during upcoming transitions.`;
+    const validMemories = memories.filter(memory => typeof memory.text === 'string' && memory.text.trim());
+    if (validMemories.length === 0) {
+      return "I couldn't find that information in the available records.";
+    }
+
+    const datedMemories = validMemories.map(memory => {
+      const date = memory.occurredAt || memory.metadata?.observationDate;
+      const time = date ? Date.parse(date) : NaN;
+      const isDemo = String(memory.metadata?.demo ?? memory.demo ?? '').toLowerCase() === 'true';
+      const text = memory.text.trim().replace(/\s+/g, ' ');
+      const snippet = text.length > 220 ? `${text.slice(0, 217).trimEnd()}...` : text;
+      return {
+        date: date ? String(date).slice(0, 10) : '',
+        time: Number.isFinite(time) ? time : 0,
+        isDemo,
+        text: snippet
+      };
+    });
+    const queryLower = query.toLowerCase();
+    const isProgressQuestion = /\b(improv(?:e|ing|ement)|progress|getting better|regress)\b/.test(queryLower);
+    const isRecentQuestion = /\b(last time|last (?:event|session|visit)|most recent|latest|previously)\b/.test(queryLower);
+    const isRecommendationQuestion = /\b(how can|how do|what should|recommend|strategy|help .* with|support .* during)\b/.test(queryLower);
+    const formatRecord = record => `${record.isDemo ? 'Synthetic demo record: ' : ''}${record.text}`;
+
+    if (isProgressQuestion) {
+      const chronological = [...datedMemories].sort((a, b) => a.time - b.time);
+      const selected = chronological.slice(-3);
+      const summary = selected.map(record => `${record.date ? `${record.date}: ` : ''}${formatRecord(record)}`).join(' ');
+      if (selected.length < 2) {
+        return `I found one relevant record${selected[0]?.date ? ` from ${selected[0].date}` : ''}: ${formatRecord(selected[0])}. I can't confirm progress from a single record.`;
+      }
+      return `The records show: ${summary} These entries alone aren't enough to confirm an overall trend.`;
+    }
+
+    if (isRecentQuestion) {
+      const dated = datedMemories.filter(record => record.time > 0).sort((a, b) => b.time - a.time);
+      const latest = dated[0] || datedMemories[0];
+      const label = dated.length ? 'The latest matching record' : 'A matching record';
+      return `${label}${latest.date ? ` (${latest.date})` : ''} says: ${formatRecord(latest)}`;
+    }
+
+    const selected = datedMemories.slice(0, isRecommendationQuestion ? 3 : 2);
+    const records = selected.map(record => `${record.date ? `${record.date}: ` : ''}${formatRecord(record)}`);
+    if (isRecommendationQuestion) {
+      return records.map(record => `- ${record}`).join('\n');
+    }
+    return records.join(' ');
   }
 
   generateDeterministicBrief(child, memories, reflection) {
     const memLines = memories.length > 0
-      ? memories.map(m => `• ${m.text} (${m.context || 'Cross-Portal Observation'})`).join('\n')
-      : '• No recent cross-portal support events recorded yet in Hindsight for this period.';
+      ? memories.map((m, idx) => `- **Observation ${idx + 1}:** ${m.text} *(${m.context || 'Cross-Portal Observation'})*`).join('\n')
+      : '- *No recent cross-portal support events recorded yet in Hindsight for this period.*';
 
-    return `AI-DRAFT — REQUIRES THERAPIST REVIEW
-==================================================
-14-DAY CROSS-PORTAL BRIEFING: ${child.name.toUpperCase()}
-Diagnosis: ${child.diagnosis} | Age: ${child.age}
+    return `## AI-Draft — Requires Therapist Review
 
-CROSS-PORTAL OBSERVATIONS & EVENTS:
+### 14-Day Cross-Portal Clinical Briefing: ${child.name}
+- **Diagnosis:** ${child.diagnosis}
+- **Age:** ${child.age} years
+- **Baseline Heart Rate:** ${child.baselineHeartRate} bpm
+- **Current Status:** ${child.status}
+
+### Cross-Portal Observations & Events
 ${memLines}
 
-HINDSIGHT REFLECTED PATTERNS:
-${reflection || 'Pattern reflection requires at least 3-4 consistent observations across portals to establish statistical significance.'}
+### Hindsight Reflected Patterns
+${reflection ? reflection : '- *Pattern reflection synthesizes recurring behaviors once consistent cross-portal observations are recorded.*'}
 
-CLINICAL RECOMMENDATION:
-Review reported transition latencies and continue reinforcing the visual countdown strategy documented by the care team.`;
+### Clinical Recommendations
+- **Transition Protocol:** Review reported transition latencies and continue reinforcing the visual countdown strategy documented by the care team.
+- **Monitoring:** Continue tracking co-regulation pacing during scheduled shift transitions.
+
+**Important:** This draft was compiled using AutiCure cross-portal telemetry and Hindsight memories. It must be reviewed, verified, and signed by the licensed clinician before inclusion in official records.`;
   }
 }
 

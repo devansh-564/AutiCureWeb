@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Child Details | AutiCure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="child-details-body">
+  <header class="ertqa-nav">
+    <div class="nav-container">
+      <a class="brand" href="/index.html">AutiCure<span class="brand-dot">.</span></a>
+      <nav class="nav-links" aria-label="Child details navigation">
+        <a id="childDetailsBack" href="/index.html#hero">Back to AutiCure</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="child-details-page sec-container">
+    <div class="child-details-heading">
+      <span class="hero-badge">Child Details Portal</span>
+      <h1 class="hero-title">Tell us about the child</h1>
+      <p class="hero-subtitle">Share only what you are comfortable sharing. Parent reports are kept separate from specialist assessments.</p>
+    </div>
+
+    <p class="child-details-privacy" id="portalPrivacyNotice">
+      Privacy notice: This project does not yet have a protected database, account sign-in, or role identity verification. Drafts stay only in this open page, and submissions cannot currently be saved. Do not enter real clinical records or highly sensitive information.
+    </p>
+
+    <nav class="child-assessment-links" aria-label="Specialist assessment portals">
+      <a href="/assessments/special-education">Special Education assessment</a>
+      <a href="/assessments/physiotherapy">Physiotherapy assessment</a>
+      <a href="/assessments/speech-language">Speech and Language assessment</a>
+    </nav>
+
+    <div id="portalAccessMessage" class="child-details-status" role="status" aria-live="polite" hidden></div>
+
+    <div class="child-details-dashboard-layout">
+      <div class="child-details-form-column">
+        <section id="parentWorkflow" hidden aria-labelledby="parentWorkflowHeading">
+          <h2 id="parentWorkflowHeading" class="pw-title">Parent / Guardian information</h2>
+          <p>These questions are for a parent or guardian. You may leave historical details blank, mark them unknown, or prefer not to answer.</p>
+
+          <ol class="child-details-progress" aria-label="Parent form sections">
+            <li data-progress="0">Child</li>
+            <li data-progress="1">Family</li>
+            <li data-progress="2">Early history</li>
+            <li data-progress="3">Development</li>
+            <li data-progress="4">Support needs</li>
+            <li data-progress="5">Additional</li>
+          </ol>
+
+      <form id="parentChildForm" class="child-details-form" novalidate>
+        <input type="hidden" name="childId" value="" />
+
+        <section class="child-details-step" data-step="0">
+          <h3>Basic child information</h3>
+          <div class="form-group">
+            <label for="parentChildAge">Date of birth or age (optional)</label>
+            <input id="parentChildAge" name="childDateOfBirthOrAge" type="text" maxlength="40" placeholder="Share either a date of birth or age" />
+          </div>
+          <div class="form-group">
+            <label for="parentChildSex">Sex (optional)</label>
+            <select id="parentChildSex" name="sex">
+              <option value="">Choose, if you wish</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="another">Another term</option>
+              <option value="unknown">Unknown</option>
+              <option value="prefer_not">Prefer not to answer</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="child-details-step" data-step="1" hidden>
+          <h3>Parent and family information</h3>
+          <div class="form-group">
+            <label for="parentName">Parent or guardian name *</label>
+            <input id="parentName" name="parentName" type="text" maxlength="120" required autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="parentFamilyHistory">Relevant family history, if known (optional)</label>
+            <textarea id="parentFamilyHistory" name="familyHistory" rows="3" maxlength="1500" placeholder="You may write Unknown or Prefer not to answer."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="parentFamilyConcerns">Relevant family or developmental concerns (optional)</label>
+            <textarea id="parentFamilyConcerns" name="familyOrDevelopmentalConcerns" rows="3" maxlength="1500"></textarea>
+          </div>
+        </section>
+
+        <section class="child-details-step" data-step="2" hidden>
+          <h3>Prenatal, birth, and postnatal history</h3>
+          <p>Share any information you know about these periods. These questions are optional; this is not a clinical assessment.</p>
+          <div class="form-group">
+            <label for="prenatalHistory">Prenatal history</label>
+            <textarea id="prenatalHistory" name="prenatalHistory" rows="3" maxlength="1500" placeholder="Optional parent-reported information"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="birthHistory">Birth and neonatal history</label>
+            <textarea id="birthHistory" name="birthAndNeonatalHistory" rows="3" maxlength="1500" placeholder="Optional parent-reported information"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="postnatalHistory">Postnatal history</label>
+            <textarea id="postnatalHistory" name="postnatalHistory" rows="3" maxlength="1500" placeholder="Optional parent-reported information"></textarea>
+          </div>
+          <p>You may write “Unknown” or “Prefer not to answer” in any field.</p>
+        </section>
+
+        <section class="child-details-step" data-step="3" hidden>
+          <h3>Developmental history</h3>
+          <p>For each item, select an answer if you wish. These are parent reports, not a developmental diagnosis.</p>
+          <div id="parentMilestones" class="child-milestones"></div>
+        </section>
+
+        <section class="child-details-step" data-step="4" hidden>
+          <h3>Current concerns and support needs</h3>
+          <div class="form-group">
+            <label for="communicationConcerns">Communication concerns (optional)</label>
+            <textarea id="communicationConcerns" name="communicationConcerns" rows="2" maxlength="1500"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="learningConcerns">Learning concerns (optional)</label>
+            <textarea id="learningConcerns" name="learningConcerns" rows="2" maxlength="1500"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="sensoryConcerns">Sensory concerns (optional)</label>
+            <textarea id="sensoryConcerns" name="sensoryConcerns" rows="2" maxlength="1500"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="physicalConcerns">Physical or mobility concerns (optional)</label>
+            <textarea id="physicalConcerns" name="physicalOrMobilityConcerns" rows="2" maxlength="1500"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="schoolConcerns">School concerns (optional)</label>
+            <textarea id="schoolConcerns" name="schoolConcerns" rows="2" maxlength="1500"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="difficultActivities">Activities the child finds difficult (optional)</label>
+            <textarea id="difficultActivities" name="activitiesFoundDifficult" rows="2" maxlength="1500"></textarea>
+          </div>
+        </section>
+
+        <section class="child-details-step" data-step="5" hidden>
+          <h3>Additional information</h3>
+          <div class="form-group">
+            <label for="parentAdditional">Anything else you wish to share (optional)</label>
+            <textarea id="parentAdditional" name="additionalInformation" rows="5" maxlength="2000"></textarea>
+          </div>
+          <div class="form-group child-details-consent">
+            <label for="parentPortalConsent">
+              <input id="parentPortalConsent" name="consent" type="checkbox" required />
+              I am the child's parent or guardian and consent to submit this parent-reported information for the stated purpose.
+            </label>
+          </div>
+          <p>Parent-provided information will not be treated as a professional assessment or confirmed diagnosis.</p>
+        </section>
+
+        <div class="child-details-actions">
+          <button class="join-submit-btn" id="parentPrevious" type="button">Previous</button>
+          <button class="join-submit-btn" id="parentSaveDraft" type="button">Save Draft</button>
+          <button class="join-submit-btn" id="parentNext" type="button">Next</button>
+          <button class="join-submit-btn" id="parentSubmit" type="submit" hidden>Submit Child Details</button>
+        </div>
+      </form>
+        </section>
+
+        <section id="specialistWorkflow" hidden aria-labelledby="specialistWorkflowHeading">
+          <h2 id="specialistWorkflowHeading" class="pw-title">Specialist assessment</h2>
+          <p class="child-details-professional-notice">Professional use only. This project cannot verify specialist identity or authorization yet. Do not enter real clinical records. Entries are not confirmed diagnoses until reviewed by the responsible professional.</p>
+          <form id="specialistAssessmentForm" class="child-details-form">
+            <input type="hidden" name="childId" value="" />
+            <div id="specialistAssessmentSections"></div>
+            <div class="form-group child-details-consent">
+              <label for="specialistConsent">
+                <input id="specialistConsent" name="consent" type="checkbox" required />
+                I confirm I am completing this assessment in my professional capacity and am authorized to submit it.
+              </label>
+            </div>
+            <div class="child-details-actions">
+              <button class="join-submit-btn" id="specialistSaveDraft" type="button">Save Draft</button>
+              <button class="join-submit-btn" type="submit">Submit Assessment</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <aside id="iepSummaryDashboard" class="iep-summary-dashboard" aria-labelledby="iepSummaryHeading">
+        <div class="iep-summary-header">
+          <span class="hero-badge">Prototype decision support</span>
+          <h2 id="iepSummaryHeading">NIEPID Clinical IEP Summary</h2>
+          <p class="clinical-report-disclaimer">Prototype decision-support output only; not an official NIEPID result, validated clinical instrument, diagnosis, or treatment plan. Generated goals require qualified professional review.</p>
+          <div class="iep-summary-special-heading" hidden>
+            <div>
+              <h2>NIEPID Clinical IEP Summary</h2>
+              <p class="iep-summary-patient-line">Patient <span id="summarySpecialChildName">No authorized child profile is available in this project.</span> | Age <span id="summarySpecialChildAge">Not provided</span> | Evaluated <span id="summarySpecialAssessmentDate"></span></p>
+            </div>
+            <p id="summarySpecialInterventionTier" class="hero-badge">Evaluation required</p>
+          </div>
+        </div>
+
+        <section class="iep-summary-section iep-candidate-summary" aria-labelledby="iepCandidateHeading">
+          <h3 id="iepCandidateHeading">Candidate Information</h3>
+          <dl class="iep-summary-details">
+            <dt>Patient / child name</dt>
+            <dd id="summaryChildName">No authorized child profile or candidate name is available.</dd>
+            <dt>Age</dt>
+            <dd id="summaryChildAge">Not provided</dd>
+            <dt>Assessment date</dt>
+            <dd id="summaryAssessmentDate"></dd>
+            <dt>Record reference</dt>
+            <dd id="summaryRecordReference"></dd>
+          </dl>
+        </section>
+
+        <div class="iep-summary-metrics">
+          <section class="iep-summary-metric">
+            <h3>Composite Score</h3>
+            <p id="summaryCompositeScore">Complete the scoring fields and evaluate the assessment.</p>
+          </section>
+          <section class="iep-summary-metric">
+            <h3>Intervention tier</h3>
+            <p id="summaryInterventionTier" class="hero-badge">Evaluate assessment</p>
+          </section>
+          <section class="iep-summary-metric">
+            <h3>Immediate Care Scale</h3>
+            <p id="summaryImmediateCareScale">Evaluate assessment to calculate the prototype scale.</p>
+          </section>
+        </div>
+
+        <section class="iep-summary-section">
+          <h3>Targeted Immediate Goals (30–90 Days)</h3>
+          <ul id="summaryTargetedGoals" class="iep-summary-list">
+            <li>Evaluate a complete assessment to generate prototype goals.</li>
+          </ul>
+        </section>
+
+        <section class="iep-summary-section">
+          <h3>Multi-Stakeholder Prescriptions</h3>
+          <p id="summaryPrescriptionNote">No generated prescriptions. Only currently entered specialist recommendations can be displayed here.</p>
+          <ul id="summaryRecommendations" class="iep-summary-list"></ul>
+        </section>
+
+        <section class="iep-summary-section">
+          <h3>Current answers and findings</h3>
+          <p id="summarySourceLabel" class="iep-summary-source"></p>
+          <ul id="summaryCurrentFindings" class="iep-summary-list"></ul>
+        </section>
+
+        <div class="child-details-actions iep-summary-actions">
+          <button class="join-submit-btn" id="summaryPrintReport" type="button">Print Clinical Report</button>
+          <button class="join-submit-btn" id="summaryDownloadReport" type="button">Download Clinical Report (PDF)</button>
+        </div>
+      </aside>
+    </div>
+
+    <article id="clinicalReport" class="clinical-report" aria-live="polite" hidden></article>
+    <p id="childDetailsStatus" class="child-details-status" role="status" aria-live="polite" hidden></p>
+  </main>
+
+  <script src="/public/niepid-assessment.js"></script>
+  <script src="/child-details.js"></script>
+</body>
+</html>

@@ -445,16 +445,30 @@ document.addEventListener('DOMContentLoaded', () => {
         const roleSelect = document.getElementById('joinRole');
         const dynamicContainer = document.getElementById('dynamicFieldsContainer');
         const allRoleFields = document.querySelectorAll('.role-fields');
+        const joinStatus = document.getElementById('joinStatus');
 
         if (roleSelect && dynamicContainer) {
             roleSelect.addEventListener('change', (e) => {
                 const selectedRole = e.target.value;
                 dynamicContainer.classList.add('active');
+                if (joinStatus) {
+                    joinStatus.hidden = true;
+                    joinStatus.textContent = '';
+                }
+                const joinMessage = document.getElementById('joinMessage');
+                if (joinMessage) joinMessage.value = '';
 
                 allRoleFields.forEach(field => {
                     field.classList.remove('active');
                     const inputs = field.querySelectorAll('input, select, textarea');
-                    inputs.forEach(input => input.disabled = true);
+                    inputs.forEach(input => {
+                        input.disabled = true;
+                        if (input.type === 'checkbox') {
+                            input.checked = false;
+                        } else {
+                            input.value = '';
+                        }
+                    });
                 });
 
                 if (selectedRole) {
@@ -470,22 +484,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const joinForm = document.getElementById('joinForm');
         if (joinForm) {
-            joinForm.addEventListener('submit', (e) => {
+            joinForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const submitBtn = joinForm.querySelector('.join-submit-btn span');
                 const origText = submitBtn ? submitBtn.textContent : 'Join';
                 if (submitBtn) submitBtn.textContent = 'Joining...';
 
-                setTimeout(() => {
-                    if (submitBtn) submitBtn.textContent = 'Welcome to AutiCure!';
-                    setTimeout(() => {
-                        closeJoinModal();
-                        joinForm.reset();
-                        if (submitBtn) submitBtn.textContent = origText;
-                        if (dynamicContainer) dynamicContainer.classList.remove('active');
-                        allRoleFields.forEach(field => field.classList.remove('active'));
-                    }, 1200);
-                }, 800);
+                if (joinStatus) {
+                    joinStatus.hidden = true;
+                    joinStatus.textContent = '';
+                }
+
+                const formData = Object.fromEntries(new FormData(joinForm).entries());
+                if (formData.role === 'parent') {
+                    formData.parentConsent = document.getElementById('parentConsent').checked;
+                }
+
+                try {
+                    const response = await fetch('/api/join', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                    const result = await response.json();
+
+                    if (joinStatus) {
+                        joinStatus.textContent = result.message || result.error || 'The request could not be completed.';
+                        joinStatus.hidden = false;
+                    }
+                } catch (_) {
+                    if (joinStatus) {
+                        joinStatus.textContent = 'Could not reach the server. Your request was not confirmed.';
+                        joinStatus.hidden = false;
+                    }
+                } finally {
+                    if (submitBtn) submitBtn.textContent = origText;
+                }
             });
         }
     }

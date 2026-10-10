@@ -104,8 +104,15 @@ class HindsightService {
       metadata.source || 'AutiCure Platform'
     );
 
+    const category = String(metadata.category || eventType);
+    const sourceType = String(metadata.sourceType || `${role}_observation`);
+    const sourceId = String(metadata.sourceId || `evt-${Date.now()}`);
+    const verificationStatus = String(metadata.verificationStatus || 'verified');
+    const demo = String(metadata.demo !== undefined ? metadata.demo : 'true');
+
     const context =
       `Role: ${role} | ` +
+      `Category: ${category} | ` +
       `Event: ${eventType} | ` +
       `Source: ${source}`;
 
@@ -131,6 +138,30 @@ class HindsightService {
             ])
         );
 
+    const memoryMetadata = {
+      childId: String(childId),
+      role,
+      eventType,
+      category,
+      source,
+      sourceType,
+      sourceId,
+      verificationStatus,
+      demo,
+      accessScope
+    };
+
+    if (metadata.observationDate) {
+      memoryMetadata.observationDate = String(metadata.observationDate);
+    }
+
+    // Attach any extra scalar/object metadata fields as strings
+    for (const [k, v] of Object.entries(metadata)) {
+      if (memoryMetadata[k] === undefined && v !== undefined && v !== null) {
+        memoryMetadata[k] = typeof v === 'object' ? JSON.stringify(v) : String(v);
+      }
+    }
+
     try {
       const response = await this.client.retain(
         bankId,
@@ -138,14 +169,7 @@ class HindsightService {
         {
           timestamp,
           context,
-
-          metadata: {
-            childId: String(childId),
-            role,
-            eventType,
-            source,
-            accessScope
-          }
+          metadata: memoryMetadata
         }
       );
 
@@ -173,7 +197,103 @@ class HindsightService {
   }
 
   /**
-   * RECALL
+   * RETAIN BATCH
+   *
+   * Stores multiple support events into the child's isolated
+   * Hindsight memory bank in an efficient batch operation.
+   */
+  async retainBatch(childId, items) {
+    if (!this.apiKey) {
+      throw new Error(
+        'Hindsight API key not configured. Memories were NOT saved to Hindsight.'
+      );
+    }
+
+    const bankId = this.getBankId(childId);
+    if (!Array.isArray(items) || items.length === 0) {
+      return { success: true, count: 0, bankId };
+    }
+
+    const processedItems = items.map((it) => {
+      const meta = it.metadata || {};
+      const role = String(meta.role || 'unknown');
+      const eventType = String(meta.eventType || 'observation');
+      const category = String(meta.category || eventType);
+      const source = String(meta.source || 'AutiCure Platform');
+      const sourceType = String(meta.sourceType || `${role}_observation`);
+      const sourceId = String(meta.sourceId || `evt-${Date.now()}`);
+      const verificationStatus = String(meta.verificationStatus || 'verified');
+      const demo = String(meta.demo !== undefined ? meta.demo : 'true');
+      const timestamp = it.timestamp || meta.timestamp || new Date().toISOString();
+
+      const context =
+        it.context ||
+        `Role: ${role} | Category: ${category} | Event: ${eventType} | Source: ${source}`;
+
+      const accessScope = Array.isArray(meta.accessScope)
+        ? JSON.stringify(meta.accessScope)
+        : String(
+            meta.accessScope ||
+              JSON.stringify(['parent', 'caregiver', 'therapist', 'school'])
+          );
+
+      const memoryMetadata = {
+        childId: String(childId),
+        role,
+        eventType,
+        category,
+        source,
+        sourceType,
+        sourceId,
+        verificationStatus,
+        demo,
+        accessScope
+      };
+
+      if (meta.observationDate) {
+        memoryMetadata.observationDate = String(meta.observationDate);
+      }
+
+      for (const [k, v] of Object.entries(meta)) {
+        if (memoryMetadata[k] === undefined && v !== undefined && v !== null) {
+          memoryMetadata[k] = typeof v === 'object' ? JSON.stringify(v) : String(v);
+        }
+      }
+
+      return {
+        content: String(it.content),
+        context,
+        timestamp,
+        metadata: memoryMetadata
+      };
+    });
+
+    try {
+      const response = await this.client.retainBatch(bankId, processedItems);
+      return {
+        success: true,
+        bankId,
+        childId,
+        count: processedItems.length,
+        operation: 'retainBatch',
+        raw: response
+      };
+    } catch (err) {
+      console.error(
+        `[Hindsight RetainBatch Error for ${bankId}]:`,
+        err.message || err
+      );
+
+      throw new Error(
+        `Hindsight retain failed: ${
+          err.message || String(err)
+        }`
+      );
+    }
+  }
+
+  /**
+   * RETAIN BATCH
    *
    * Retrieves relevant memories using Hindsight's
    * multi-strategy search.
@@ -194,7 +314,9 @@ class HindsightService {
         {
           preferObservations:
             options.preferObservations ?? true,
-          types: options.types
+          types: options.types,
+          maxTokens: options.maxTokens,
+          budget: options.budget || 'mid'
         }
       );
 
