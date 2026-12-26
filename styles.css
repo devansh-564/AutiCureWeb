@@ -3204,3 +3204,15 @@
       margin-top: 15vh;
     }
   }
+/* Phones and tablets: stack the four portals instead of sideways scrolling */
+@media (max-width: 1024px) {
+  .hs-track { display: block; width: 100%; height: auto; }
+  .hs-intro-slide, .hs-card { width: 100%; height: auto; min-width: 0; }
+  .hs-intro-slide { padding: 64px 20px; }
+  .hs-card { padding: 40px 12px; }
+  .portal-slide-inner { grid-template-columns: minmax(0, 1fr); width: 100%; min-width: 0; }
+  .portal-slide-inner * { min-width: 0; max-width: 100%; }
+  .portal-slide-inner > :not(.sc-text) { height: auto !important; max-height: none !important; }
+  .portal-slide-inner [class*="tabs"] { overflow-x: auto; flex-wrap: wrap; }
+  .scroll-hint, .hs-progress-bar, .hs-dots { display: none; }
+}

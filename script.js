@@ -125,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const hsProgressFill = document.getElementById('hsProgressFill');
     const hsDots = document.querySelectorAll('.hs-dot');
 
-    if (hsTrack) {
+    if (hsTrack && window.matchMedia('(min-width: 1025px)').matches) {
         const getHsScrollAmount = () => hsTrack.scrollWidth - window.innerWidth;
         let lastActiveDotIdx = -1;
 

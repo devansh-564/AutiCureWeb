@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutiCure Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="public/ai-assistant.css">
+  <style>
+    body { margin: 0; background: #f8fafc; }
+    .top { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; }
+    .top a { color: #1a1d2e; font-weight: 700; text-decoration: none; }
+    .top nav { display: flex; flex-wrap: wrap; gap: 14px; }
+    .top { flex-direction: column; gap: 10px; }
+    main [class*="header"], main [class*="badges"], main [class*="actions"] { flex-wrap: wrap; gap: 8px; }
+    main { max-width: 900px; margin: 0 auto; padding: 0 10px 90px; }
+    main .sc-visual, main .sc-visual > * { height: auto !important; max-height: none !important; max-width: 100%; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a href="/">AutiCure.</a>
+    <nav>
+      <a href="?role=parent">Parent</a><a href="?role=therapist">Therapist</a>
+      <a href="?role=school">School</a><a href="?role=caregiver">Caregiver</a>
+    </nav>
+  </header>
+  <main id="view"></main>
+  <script src="data.js"></script>
+  <script>
+    // Demo only: the role comes from the link until real login replaces it
+    const roles = ['parent', 'therapist', 'school', 'caregiver'];
+    const asked = new URLSearchParams(location.search).get('role');
+    const role = roles.includes(asked) ? asked : 'parent';
+    document.getElementById('view').innerHTML = `<div class="sc-visual" id="${role}-dashboard"></div>`;
+  </script>
+  <script src="app.js"></script>
+  <script src="/vendor/marked/marked.umd.js"></script>
+  <script src="public/ai-assistant.js"></script>
+</body>
+</html>
