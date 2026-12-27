@@ -19,6 +19,10 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.set('trust proxy', 1);
+const { guard, hideFiles } = require('./services/guard');
+app.use(hideFiles);
+app.use(['/api/ai', '/api/events'], guard);
 
 // Serve public directory and root files so existing AutiCure works seamlessly
 app.use('/public', express.static(path.join(__dirname, 'public')));
