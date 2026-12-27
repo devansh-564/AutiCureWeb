@@ -5,17 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AutiCure Login</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap');
   body{font-family:system-ui,sans-serif;background:#ece8fb;color:#1a1d2e;margin:0;padding:16px}
   main{max-width:440px;margin:0 auto;background:#fff;border-radius:24px;padding:24px}
   input,textarea,select,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;font:inherit;border-radius:12px;border:1px solid #d8d5ee}
   button{background:#1a1d2e;color:#fff;cursor:pointer}
   button.alt{background:#fff;color:#1a1d2e}
   li{margin:8px 0;white-space:pre-wrap}
+  body{font-family:Outfit,system-ui,sans-serif;background:linear-gradient(160deg,#e6e2fa,#f6f5fd);min-height:100vh;box-sizing:border-box;padding:40px 16px}
+  main{box-shadow:0 20px 60px rgba(124,106,224,.18)}
+  .logo{font-size:32px;font-weight:800;color:#1a1d2e;text-decoration:none}
+  .logo span{color:#7c6ae0}
+  .sub{color:#6b7090;margin-top:4px}
+  button{border-radius:999px;border-color:transparent;background:#7c6ae0;font-weight:600}
+  button.alt{background:#fff;border-color:#d8d5ee}
+  input:focus,textarea:focus,select:focus{outline:2px solid #7c6ae0}
+  ul{list-style:none;padding:0}
+  li{background:#f6f5fd;border-radius:14px;padding:12px 14px}
 </style>
 </head>
 <body>
 <main>
-  <h1>AutiCure.</h1>
+  <a class="logo" href="/">AutiCure<span>.</span></a>
+  <p class="sub">One shared picture of your child’s care.</p>
   <p id="msg" role="status"></p>
   <section id="auth" hidden>
     <input id="email" type="email" placeholder="Email" autocomplete="email">
@@ -121,6 +133,7 @@ $('saveChild').onclick = async () => {
   say(error?.message); show();
 };
 $('saveNote').onclick = async () => {
+  if (!$('note').value.trim()) return say('Write a note first.');
   const { error } = await db.from('notes').insert({ child_id: child.id, body: $('note').value.trim() });
   if (!error) $('note').value = '';
   say(error?.message); show();

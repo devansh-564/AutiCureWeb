@@ -434,7 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
             lenis.start();
         };
 
-        if (joinBtn) joinBtn.addEventListener('click', openJoinModal);
+        if (joinBtn) joinBtn.addEventListener('click', () => location.href = 'parent.html');
         if (joinWaitlistLink) joinWaitlistLink.addEventListener('click', openJoinModal);
         if (joinCloseBtn) joinCloseBtn.addEventListener('click', closeJoinModal);
 
