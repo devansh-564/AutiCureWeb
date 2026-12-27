@@ -25,6 +25,11 @@
   summary{cursor:pointer;font-weight:600;padding:10px 0}
   #printArea{display:none}
   @media print{main{display:none}#printArea{display:block}body{background:#fff;padding:0}}
+  #cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card{background:#f6f5fd;border-radius:16px;padding:12px}
+  .card strong{display:block;font-size:24px}
+  .card span{font-size:14px;color:#6b7090}
+  #roleTag{color:#7c6ae0;font-weight:600;margin-bottom:0}
 </style>
 </head>
 <body>
@@ -48,7 +53,10 @@
     <button id="saveChild">Save</button>
   </section>
   <section id="home" hidden>
+    <p id="roleTag"></p>
     <h2 id="title"></h2>
+    <div id="cards"></div>
+    <div id="focus"></div>
     <p><a id="detailsLink">Child details form</a></p>
     <button id="report" class="alt">Print / save report (PDF)</button>
     <div id="level"></div>
@@ -97,11 +105,13 @@ async function show() {
   $('scoring').hidden = !mine;
   $('detailsLink').hidden = !mine;
   $('detailsLink').href = '/child-details?childId=' + child.id;
-  const last = await db.from('assessments').select('*').eq('child_id', child.id).order('created_at', { ascending: false }).limit(1);
+  const last = await db.from('assessments').select('*').eq('child_id', child.id).order('created_at', { ascending: false });
   if (last.error) return say(last.error.message);
   const a = last.data[0];
   $('level').textContent = a ? `Latest screening: ${a.total} / 30, ${a.level}` : 'No screening score yet.';
-  $('title').textContent = child.name + '’s notes';
+  $('title').textContent = child.name + '’s dashboard';
+  $('cards').replaceChildren();
+  $('focus').replaceChildren();
   const res = await db.from('notes').select('*').eq('child_id', child.id).order('created_at', { ascending: false });
   if (res.error) return say(res.error.message);
   $('notes').replaceChildren(...res.data.map(n => {
@@ -110,7 +120,37 @@ async function show() {
     li.textContent = `${who}, ${new Date(n.created_at).toLocaleString('en-IN')}: ${n.body}`;
     return li;
   }));
+  let role = 'parent', info = null;
+  if (!mine) {
+    const access = await db.from('child_access').select('role').eq('child_id', child.id).eq('email', session.user.email.toLowerCase()).maybeSingle();
+    role = access.data?.role || 'caregiver';
+  }
+  $('roleTag').textContent = { parent: 'Parent dashboard', therapist: 'Therapist dashboard', school: 'School dashboard', caregiver: 'Caregiver dashboard' }[role];
+  const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const card = (label, value) => { const d = el('div', ''); d.className = 'card'; d.append(el('strong', value), el('span', label)); $('cards').append(d); };
+  const week = Date.now() - 7 * 86400000;
+  card('Latest score', a ? a.total + ' / 30' : 'None');
+  const first = last.data[last.data.length - 1];
+  card('Change since first score', last.data.length > 1 ? (a.total > first.total ? '+' : '') + (a.total - first.total) : 'Needs 2 scores');
+  card('Notes in last 7 days', String(res.data.filter(n => new Date(n.created_at) > week).length));
+  if (a) {
+    $('focus').append(el('h3', role === 'school' ? 'Focus in class' : role === 'caregiver' ? 'Focus during care' : 'Focus areas'));
+    AuticureNIEPIDAssessment.evaluate(a.scores).goals.forEach(g => $('focus').append(el('p', g.tag + ': ' + g.description)));
+  }
+  if (role === 'therapist') {
+    info = await db.from('child_details').select('data').eq('child_id', child.id).maybeSingle();
+    if (info.data) {
+      const box = el('details', '');
+      box.append(el('summary', 'Child details from parent'));
+      for (const [k, v] of Object.entries(info.data.data)) {
+        const text = k === 'milestones' ? Object.entries(v).filter(([, x]) => x).map(([m, x]) => `${m}: ${x}`).join(', ') : v;
+        if (text) box.append(el('p', `${k.replace(/([A-Z])/g, ' $1').toLowerCase()}: ${text}`));
+      }
+      $('focus').append(box);
+    }
+  }
   if (!mine) return;
+  card('Scores saved', String(last.data.length));
   const people = await db.from('child_access').select('*').eq('child_id', child.id);
   if (people.error) return say(people.error.message);
   $('people').replaceChildren(...people.data.map(p => {
