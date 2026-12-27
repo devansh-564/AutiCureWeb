@@ -42,8 +42,14 @@
     <input id="password" type="password" placeholder="Password (8+ characters)">
     <button id="login">Log in</button>
     <button id="signup" class="alt">Create account</button>
+    <button id="forgot" class="alt">Forgot password</button>
+    <p><a href="privacy.html">Privacy notice</a></p>
   </section>
   <select id="picker" hidden></select>
+  <section id="reset" hidden>
+    <input id="newPassword" type="password" placeholder="New password (8+ characters)">
+    <button id="savePassword">Set new password</button>
+  </section>
   <section id="addChild" hidden>
     <p>Invited by a parent? Ask them to add the email you signed in with.</p>
     <h2>Add your child</h2>
@@ -59,6 +65,8 @@
     <div id="focus"></div>
     <p><a id="detailsLink">Child details form</a></p>
     <button id="report" class="alt">Print / save report (PDF)</button>
+    <button id="ai" class="alt">AI summary</button>
+    <p id="aiText"></p>
     <div id="level"></div>
     <details id="scoring"><summary>Score your child’s level</summary>
       <p>0 means no concern. A higher score means more support is needed. This is a screening, not a diagnosis.</p>
@@ -74,6 +82,7 @@
       <select id="invRole"><option value="therapist">Therapist</option><option value="school">School</option><option value="caregiver">Caregiver</option></select>
       <button id="invite">Give access</button>
       <ul id="people"></ul>
+      <button id="remove" class="alt">Delete child’s data</button>
     </div>
   </section>
   <button id="logout" class="alt" hidden>Log out</button>
@@ -103,6 +112,8 @@ async function show() {
   $('home').hidden = false;
   $('share').hidden = !mine;
   $('scoring').hidden = !mine;
+  $('aiText').textContent = '';
+  $('ai').hidden = true;
   $('detailsLink').hidden = !mine;
   $('detailsLink').href = '/child-details?childId=' + child.id;
   const last = await db.from('assessments').select('*').eq('child_id', child.id).order('created_at', { ascending: false });
@@ -125,6 +136,7 @@ async function show() {
     const access = await db.from('child_access').select('role').eq('child_id', child.id).eq('email', session.user.email.toLowerCase()).maybeSingle();
     role = access.data?.role || 'caregiver';
   }
+  $('ai').hidden = !['parent', 'therapist'].includes(role);
   $('roleTag').textContent = { parent: 'Parent dashboard', therapist: 'Therapist dashboard', school: 'School dashboard', caregiver: 'Caregiver dashboard' }[role];
   const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
   const card = (label, value) => { const d = el('div', ''); d.className = 'card'; d.append(el('strong', value), el('span', label)); $('cards').append(d); };
@@ -215,6 +227,33 @@ $('report').onclick = async () => {
   window.print();
 };
 
+$('forgot').onclick = async () => {
+  if (!$('email').value) return say('Enter your email first.');
+  const { error } = await db.auth.resetPasswordForEmail($('email').value, { redirectTo: location.origin + '/parent.html' });
+  say(error ? error.message : 'Check your email for a reset link.');
+};
+$('savePassword').onclick = async () => {
+  if ($('newPassword').value.length < 8) return say('Use at least 8 characters.');
+  const { error } = await db.auth.updateUser({ password: $('newPassword').value });
+  if (!error) $('reset').hidden = true;
+  say(error ? error.message : 'Password changed.');
+};
+$('ai').onclick = async () => {
+  if (!confirm('Send these notes and scores to an AI provider to summarise?')) return;
+  const id = child.id;
+  $('aiText').textContent = 'Summarising…';
+  const { data: { session } } = await db.auth.getSession();
+  const r = await fetch('/api/summary', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ childId: id }) });
+  const out = await r.json();
+  if (child.id === id) $('aiText').textContent = out.summary || out.error;
+};
+$('remove').onclick = async () => {
+  if (!confirm(`Permanently delete all data for ${child.name}?`)) return;
+  const { error } = await db.from('children').delete().eq('id', child.id);
+  if (!error) picked = undefined;
+  say(error ? error.message : 'Deleted.'); show();
+};
+
 $('picker').onchange = () => { picked = $('picker').value; $('note').value = ''; show(); };
 $('invite').onclick = async () => {
   const email = $('invEmail').value.trim().toLowerCase();
@@ -251,6 +290,7 @@ $('logout').onclick = async () => { await db.auth.signOut(); location.reload(); 
 
 fetch('/api/public-config').then(r => r.json()).then(c => {
   db = supabase.createClient(c.url, c.key);
+  db.auth.onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') $('reset').hidden = false; });
   show();
 }).catch(() => say('Login is not available right now.'));
 </script>

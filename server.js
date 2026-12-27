@@ -23,6 +23,7 @@ app.set('trust proxy', 1);
 const { guard, hideFiles } = require('./services/guard');
 app.use(hideFiles);
 app.use(['/api/ai', '/api/events'], guard);
+app.post('/api/summary', guard, require('./services/summary'));
 
 // Serve public directory and root files so existing AutiCure works seamlessly
 app.use('/public', express.static(path.join(__dirname, 'public')));
