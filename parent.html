@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AutiCure Parent Login</title>
+<title>AutiCure Login</title>
 <style>
   body{font-family:system-ui,sans-serif;background:#ece8fb;color:#1a1d2e;margin:0;padding:16px}
   main{max-width:440px;margin:0 auto;background:#fff;border-radius:24px;padding:24px}
-  input,textarea,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;font:inherit;border-radius:12px;border:1px solid #d8d5ee}
+  input,textarea,select,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;font:inherit;border-radius:12px;border:1px solid #d8d5ee}
   button{background:#1a1d2e;color:#fff;cursor:pointer}
   button.alt{background:#fff;color:#1a1d2e}
   li{margin:8px 0;white-space:pre-wrap}
@@ -21,9 +21,11 @@
     <input id="email" type="email" placeholder="Email" autocomplete="email">
     <input id="password" type="password" placeholder="Password (8+ characters)">
     <button id="login">Log in</button>
-    <button id="signup" class="alt">Create parent account</button>
+    <button id="signup" class="alt">Create account</button>
   </section>
+  <select id="picker" hidden></select>
   <section id="addChild" hidden>
+    <p>Invited by a parent? Ask them to add the email you signed in with.</p>
     <h2>Add your child</h2>
     <input id="childName" placeholder="Child’s first name" maxlength="80">
     <input id="birthYear" type="number" placeholder="Birth year">
@@ -35,6 +37,13 @@
     <textarea id="note" rows="3" maxlength="2000" placeholder="How was today?"></textarea>
     <button id="saveNote">Save note</button>
     <ul id="notes"></ul>
+    <div id="share">
+      <h3>Who can see these notes</h3>
+      <input id="invEmail" type="email" placeholder="Their email">
+      <select id="invRole"><option value="therapist">Therapist</option><option value="school">School</option><option value="caregiver">Caregiver</option></select>
+      <button id="invite">Give access</button>
+      <ul id="people"></ul>
+    </div>
   </section>
   <button id="logout" class="alt" hidden>Log out</button>
 </main>
@@ -42,7 +51,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const say = text => $('msg').textContent = text || '';
-let db, child;
+let db, child, picked;
 
 async function show() {
   const { data: { session } } = await db.auth.getSession();
@@ -50,26 +59,57 @@ async function show() {
   $('logout').hidden = !session;
   $('addChild').hidden = $('home').hidden = true;
   if (!session) return;
-  const { data, error } = await db.from('children').select('*').limit(1);
+  const uid = session.user.id;
+  const { data, error } = await db.from('children').select('*').order('consent_at');
   if (error) return say(error.message);
-  child = data[0];
+  child = data.find(c => c.id === picked) || data[0];
+  $('picker').hidden = data.length < 2;
+  $('picker').replaceChildren(...data.map(c => new Option(c.name, c.id, false, c === child)));
   if (!child) return $('addChild').hidden = false;
+  const mine = child.parent_id === uid;
   $('home').hidden = false;
+  $('share').hidden = !mine;
   $('title').textContent = child.name + '’s notes';
   const res = await db.from('notes').select('*').eq('child_id', child.id).order('created_at', { ascending: false });
   if (res.error) return say(res.error.message);
   $('notes').replaceChildren(...res.data.map(n => {
     const li = document.createElement('li');
-    li.textContent = new Date(n.created_at).toLocaleString() + ': ' + n.body;
+    const who = n.author_id === uid ? 'You' : n.author_id === child.parent_id ? 'Parent' : 'Care team';
+    li.textContent = `${who}, ${new Date(n.created_at).toLocaleString('en-IN')}: ${n.body}`;
+    return li;
+  }));
+  if (!mine) return;
+  const people = await db.from('child_access').select('*').eq('child_id', child.id);
+  if (people.error) return say(people.error.message);
+  $('people').replaceChildren(...people.data.map(p => {
+    const li = document.createElement('li'), x = document.createElement('button');
+    li.textContent = `${p.email} (${p.role})`;
+    x.textContent = 'Remove access'; x.className = 'alt';
+    x.onclick = async () => {
+      const { error } = await db.from('child_access').delete().eq('child_id', p.child_id).eq('email', p.email);
+      say(error?.message); show();
+    };
+    li.append(x);
     return li;
   }));
 }
 
+$('picker').onchange = () => { picked = $('picker').value; $('note').value = ''; show(); };
+$('invite').onclick = async () => {
+  const email = $('invEmail').value.trim().toLowerCase();
+  if (!email.includes('@')) return say('Enter their email address.');
+  const { error } = await db.from('child_access').insert({ child_id: child.id, email, role: $('invRole').value });
+  if (!error) $('invEmail').value = '';
+  say(error?.message); show();
+};
 $('login').onclick = async () => {
   const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
   say(error?.message); show();
 };
 $('signup').onclick = async () => {
+  if ($('signup').disabled) return;
+  $('signup').disabled = true;
+  setTimeout(() => $('signup').disabled = false, 5000);
   if ($('password').value.length < 8) return say('Use at least 8 characters.');
   const { data, error } = await db.auth.signUp({ email: $('email').value, password: $('password').value,
     options: { emailRedirectTo: location.origin + '/parent.html' } });
