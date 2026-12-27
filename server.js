@@ -167,6 +167,13 @@ function fieldsWithinLimits(fields, limits) {
   );
 }
 
+// Public values only. Never return the secret key here.
+app.get('/api/public-config', (req, res) => {
+  const { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: key } = process.env;
+  if (!url || !key) return res.status(503).json({ error: 'Supabase is not configured.' });
+  res.json({ url, key });
+});
+
 app.get('/child-details', (req, res) => {
   res.sendFile(path.join(__dirname, 'child-details.html'));
 });

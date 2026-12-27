@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutiCure Parent Login</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#ece8fb;color:#1a1d2e;margin:0;padding:16px}
+  main{max-width:440px;margin:0 auto;background:#fff;border-radius:24px;padding:24px}
+  input,textarea,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;font:inherit;border-radius:12px;border:1px solid #d8d5ee}
+  button{background:#1a1d2e;color:#fff;cursor:pointer}
+  button.alt{background:#fff;color:#1a1d2e}
+  li{margin:8px 0;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+  <h1>AutiCure.</h1>
+  <p id="msg" role="status"></p>
+  <section id="auth" hidden>
+    <input id="email" type="email" placeholder="Email" autocomplete="email">
+    <input id="password" type="password" placeholder="Password (8+ characters)">
+    <button id="login">Log in</button>
+    <button id="signup" class="alt">Create parent account</button>
+  </section>
+  <section id="addChild" hidden>
+    <h2>Add your child</h2>
+    <input id="childName" placeholder="Child’s first name" maxlength="80">
+    <input id="birthYear" type="number" placeholder="Birth year">
+    <label><input id="consent" type="checkbox" style="width:auto"> I am the parent or guardian and agree to AutiCure storing these details.</label>
+    <button id="saveChild">Save</button>
+  </section>
+  <section id="home" hidden>
+    <h2 id="title"></h2>
+    <textarea id="note" rows="3" maxlength="2000" placeholder="How was today?"></textarea>
+    <button id="saveNote">Save note</button>
+    <ul id="notes"></ul>
+  </section>
+  <button id="logout" class="alt" hidden>Log out</button>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const say = text => $('msg').textContent = text || '';
+let db, child;
+
+async function show() {
+  const { data: { session } } = await db.auth.getSession();
+  $('auth').hidden = !!session;
+  $('logout').hidden = !session;
+  $('addChild').hidden = $('home').hidden = true;
+  if (!session) return;
+  const { data, error } = await db.from('children').select('*').limit(1);
+  if (error) return say(error.message);
+  child = data[0];
+  if (!child) return $('addChild').hidden = false;
+  $('home').hidden = false;
+  $('title').textContent = child.name + '’s notes';
+  const res = await db.from('notes').select('*').eq('child_id', child.id).order('created_at', { ascending: false });
+  if (res.error) return say(res.error.message);
+  $('notes').replaceChildren(...res.data.map(n => {
+    const li = document.createElement('li');
+    li.textContent = new Date(n.created_at).toLocaleString() + ': ' + n.body;
+    return li;
+  }));
+}
+
+$('login').onclick = async () => {
+  const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
+  say(error?.message); show();
+};
+$('signup').onclick = async () => {
+  if ($('password').value.length < 8) return say('Use at least 8 characters.');
+  const { data, error } = await db.auth.signUp({ email: $('email').value, password: $('password').value,
+    options: { emailRedirectTo: location.origin + '/parent.html' } });
+  say(error ? error.message : data.session ? '' : 'Check your email to confirm your account.'); show();
+};
+$('saveChild').onclick = async () => {
+  if (!$('consent').checked) return say('Please tick the consent box.');
+  const { error } = await db.from('children').insert({ name: $('childName').value.trim(), birth_year: Number($('birthYear').value) || null });
+  say(error?.message); show();
+};
+$('saveNote').onclick = async () => {
+  const { error } = await db.from('notes').insert({ child_id: child.id, body: $('note').value.trim() });
+  if (!error) $('note').value = '';
+  say(error?.message); show();
+};
+$('logout').onclick = async () => { await db.auth.signOut(); location.reload(); };
+
+fetch('/api/public-config').then(r => r.json()).then(c => {
+  db = supabase.createClient(c.url, c.key);
+  show();
+}).catch(() => say('Login is not available right now.'));
+</script>
+</body>
+</html>
