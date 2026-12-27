@@ -23,6 +23,8 @@
   ul{list-style:none;padding:0}
   li{background:#f6f5fd;border-radius:14px;padding:12px 14px}
   summary{cursor:pointer;font-weight:600;padding:10px 0}
+  #printArea{display:none}
+  @media print{main{display:none}#printArea{display:block}body{background:#fff;padding:0}}
 </style>
 </head>
 <body>
@@ -47,6 +49,8 @@
   </section>
   <section id="home" hidden>
     <h2 id="title"></h2>
+    <p><a id="detailsLink">Child details form</a></p>
+    <button id="report" class="alt">Print / save report (PDF)</button>
     <div id="level"></div>
     <details id="scoring"><summary>Score your child’s level</summary>
       <p>0 means no concern. A higher score means more support is needed. This is a screening, not a diagnosis.</p>
@@ -66,6 +70,7 @@
   </section>
   <button id="logout" class="alt" hidden>Log out</button>
 </main>
+<div id="printArea"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="public/niepid-assessment.js"></script>
 <script>
@@ -90,6 +95,8 @@ async function show() {
   $('home').hidden = false;
   $('share').hidden = !mine;
   $('scoring').hidden = !mine;
+  $('detailsLink').hidden = !mine;
+  $('detailsLink').href = '/child-details?childId=' + child.id;
   const last = await db.from('assessments').select('*').eq('child_id', child.id).order('created_at', { ascending: false }).limit(1);
   if (last.error) return say(last.error.message);
   const a = last.data[0];
@@ -133,6 +140,39 @@ $('saveScore').onclick = async () => {
   const { error } = await db.from('assessments').insert({ child_id: child.id, scores: result.scores, total: result.compositeScore, level: result.tier.careScale });
   if (!error) { $('scoring').open = false; FIELDS.forEach(f => $('s_' + f.id).value = ''); }
   say(error ? error.message : 'Score saved.'); show();
+};
+
+$('report').onclick = async () => {
+  const [score, info, notes] = await Promise.all([
+    db.from('assessments').select('*').eq('child_id', child.id).order('created_at', { ascending: false }).limit(1),
+    db.from('child_details').select('data').eq('child_id', child.id).maybeSingle(),
+    db.from('notes').select('*').eq('child_id', child.id).order('created_at', { ascending: false })]);
+  const failed = score.error || info.error || notes.error;
+  if (failed) return say(failed.message);
+  const box = $('printArea');
+  box.replaceChildren();
+  const add = (tag, text) => { const el = document.createElement(tag); el.textContent = text; box.append(el); };
+  const nice = k => k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
+  add('h1', 'AutiCure report: ' + child.name);
+  add('p', 'Created ' + new Date().toLocaleDateString('en-IN') + '. Parent-reported screening, not a diagnosis.');
+  const a = score.data[0];
+  add('h2', 'Screening score');
+  add('p', a ? `${a.total} / 30, ${a.level}` : 'Not scored yet.');
+  if (a) {
+    AuticureNIEPIDAssessment.FIELDS.forEach(f => add('p', `${f.label}: ${a.scores[f.id]}`));
+    add('h2', 'Suggested focus areas');
+    AuticureNIEPIDAssessment.evaluate(a.scores).goals.forEach(g => add('p', `${g.tag}: ${g.description}`));
+  }
+  if (info.data) {
+    add('h2', 'Child details');
+    for (const [k, v] of Object.entries(info.data.data)) {
+      if (k === 'milestones') Object.entries(v).forEach(([m, answer]) => answer && add('p', `${nice(m)}: ${answer}`));
+      else if (v) add('p', `${nice(k)}: ${v}`);
+    }
+  }
+  add('h2', 'Notes');
+  notes.data.forEach(n => add('p', `${new Date(n.created_at).toLocaleDateString('en-IN')}: ${n.body}`));
+  window.print();
 };
 
 $('picker').onchange = () => { picked = $('picker').value; $('note').value = ''; show(); };

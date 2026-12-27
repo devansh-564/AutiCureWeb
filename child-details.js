@@ -637,6 +637,10 @@
     const payload = { ...fields, ...extra };
     payload.childId = childId;
     payload.consent = form.querySelector('[name="consent"]')?.checked === true;
+    if (endpoint === '/api/child-details' && window.auticureSave) {
+      showStatus(await window.auticureSave(payload));
+      return;
+    }
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
