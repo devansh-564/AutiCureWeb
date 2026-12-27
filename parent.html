@@ -22,6 +22,7 @@
   input:focus,textarea:focus,select:focus{outline:2px solid #7c6ae0}
   ul{list-style:none;padding:0}
   li{background:#f6f5fd;border-radius:14px;padding:12px 14px}
+  summary{cursor:pointer;font-weight:600;padding:10px 0}
 </style>
 </head>
 <body>
@@ -46,6 +47,12 @@
   </section>
   <section id="home" hidden>
     <h2 id="title"></h2>
+    <div id="level"></div>
+    <details id="scoring"><summary>Score your child’s level</summary>
+      <p>0 means no concern. A higher score means more support is needed. This is a screening, not a diagnosis.</p>
+      <div id="fields"></div>
+      <button id="saveScore">Save score</button>
+    </details>
     <textarea id="note" rows="3" maxlength="2000" placeholder="How was today?"></textarea>
     <button id="saveNote">Save note</button>
     <ul id="notes"></ul>
@@ -60,6 +67,7 @@
   <button id="logout" class="alt" hidden>Log out</button>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="public/niepid-assessment.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const say = text => $('msg').textContent = text || '';
@@ -81,6 +89,11 @@ async function show() {
   const mine = child.parent_id === uid;
   $('home').hidden = false;
   $('share').hidden = !mine;
+  $('scoring').hidden = !mine;
+  const last = await db.from('assessments').select('*').eq('child_id', child.id).order('created_at', { ascending: false }).limit(1);
+  if (last.error) return say(last.error.message);
+  const a = last.data[0];
+  $('level').textContent = a ? `Latest screening: ${a.total} / 30, ${a.level}` : 'No screening score yet.';
   $('title').textContent = child.name + '’s notes';
   const res = await db.from('notes').select('*').eq('child_id', child.id).order('created_at', { ascending: false });
   if (res.error) return say(res.error.message);
@@ -105,6 +118,22 @@ async function show() {
     return li;
   }));
 }
+
+const FIELDS = AuticureNIEPIDAssessment.FIELDS;
+$('fields').replaceChildren(...FIELDS.map(f => {
+  const label = document.createElement('label'), sel = document.createElement('select');
+  sel.id = 's_' + f.id;
+  sel.append(new Option('Choose score', ''), ...f.options.map(v => new Option('Score ' + v, v)));
+  label.append(f.label, sel);
+  return label;
+}));
+$('saveScore').onclick = async () => {
+  const result = AuticureNIEPIDAssessment.evaluate(Object.fromEntries(FIELDS.map(f => [f.id, $('s_' + f.id).value])));
+  if (!result.valid) return say('Choose a score for all 10 items.');
+  const { error } = await db.from('assessments').insert({ child_id: child.id, scores: result.scores, total: result.compositeScore, level: result.tier.careScale });
+  if (!error) { $('scoring').open = false; FIELDS.forEach(f => $('s_' + f.id).value = ''); }
+  say(error ? error.message : 'Score saved.'); show();
+};
 
 $('picker').onchange = () => { picked = $('picker').value; $('note').value = ''; show(); };
 $('invite').onclick = async () => {
